@@ -1,0 +1,84 @@
+{
+  "schemaHash": "e941086a27651956",
+  "tables": {
+    "bookings": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "flight_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "passenger_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "flights": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "departs_at",
+        "type": "timestamptz",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "passengers": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/query.sql": {
+      "hash": "dfb3fec8dd1cba66",
+      "columns": [
+        {
+          "name": "code",
+          "table": "flights",
+          "column": "code",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "table": "passengers",
+          "column": "name",
+          "type": "text"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+HSQL8003: books: not STRICT; add STRICT, or set "sqliteStrict": false

@@ -1,0 +1,4 @@
+{"city":"Amsterdam","number":"KX101"}
+{"city":"Amsterdam","number":"KX230"}
+{"city":"Reykjavik","number":"KX305"}
+{"city":"Lisbon","number":null}

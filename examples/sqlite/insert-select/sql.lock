@@ -1,0 +1,83 @@
+{
+  "schemaHash": "f081625549b322b7",
+  "tables": {
+    "post_tags": [
+      {
+        "name": "post_id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "tag_id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "posts": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "tags": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "label",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/attach-tags.sql": {
+      "hash": "003502604486ce69",
+      "columns": []
+    },
+    "src/seed.sql#addPost": {
+      "hash": "6984e5582b85baca",
+      "columns": []
+    },
+    "src/seed.sql#addTag": {
+      "hash": "d1c0d19a766b9de0",
+      "columns": []
+    },
+    "src/tag-post.sql": {
+      "hash": "11f88c294fb994be",
+      "columns": []
+    },
+    "src/tags-of-posts.sql": {
+      "hash": "e54e5044831ca551",
+      "columns": [
+        {
+          "name": "title",
+          "table": "posts",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "label",
+          "table": "tags",
+          "column": "label",
+          "type": "TEXT"
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

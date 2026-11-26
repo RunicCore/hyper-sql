@@ -1,0 +1,4 @@
+[{"number":"KX101"}]
+KX101: {"manifest":{"crew":6,"cargo":["post","fish"]}}
+KX230: {"manifest":{"crew":4,"cargo":[]}}
+KX305: src/manifest-of.sql: column manifest: expected JSON that the check function accepts, got text

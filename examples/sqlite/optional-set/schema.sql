@@ -1,0 +1,7 @@
+CREATE TABLE books (
+  isbn TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  blurb TEXT,
+  price_cents INTEGER NOT NULL,
+  revision INTEGER NOT NULL DEFAULT 0
+) STRICT;

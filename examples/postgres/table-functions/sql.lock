@@ -1,0 +1,172 @@
+{
+  "schemaHash": "35b18a14cbae4c6d",
+  "tables": {
+    "comments": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "post_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "body",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "likes",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "posts": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "tags",
+        "type": "_text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/labels.sql": {
+      "hash": "8f7173f62cb1868e",
+      "columns": [
+        {
+          "name": "code",
+          "table": null,
+          "column": null,
+          "type": "text"
+        },
+        {
+          "name": "label",
+          "table": null,
+          "column": null,
+          "type": "text"
+        }
+      ]
+    },
+    "src/seed.sql#addPost": {
+      "hash": "f62b816bcd7fe8ff",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "tags",
+          "type": "_text"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addComment": {
+      "hash": "2447d38a08f609cc",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "postId",
+          "type": "int4"
+        },
+        {
+          "name": "body",
+          "type": "text"
+        },
+        {
+          "name": "likes",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/series.sql": {
+      "hash": "72d808d38769fdb7",
+      "params": [
+        {
+          "name": "count",
+          "type": "int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "n",
+          "table": null,
+          "column": null,
+          "type": "int4"
+        }
+      ]
+    },
+    "src/tags.sql": {
+      "hash": "0d59e4cd4def9855",
+      "columns": [
+        {
+          "name": "id",
+          "table": "posts",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "tag",
+          "table": null,
+          "column": null,
+          "type": "text"
+        }
+      ]
+    },
+    "src/top-comments.sql": {
+      "hash": "7eea0a7f6d0931fa",
+      "columns": [
+        {
+          "name": "id",
+          "table": "posts",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "body",
+          "table": "comments",
+          "column": "body",
+          "type": "text"
+        },
+        {
+          "name": "likes",
+          "table": "comments",
+          "column": "likes",
+          "type": "int4"
+        }
+      ]
+    }
+  },
+  "types": {
+    "_text": {
+      "array": "text"
+    }
+  }
+}

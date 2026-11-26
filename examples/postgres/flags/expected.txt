@@ -1,0 +1,4 @@
+[{"number":"KX101","seats":180},{"number":"KX305","seats":120}]
+[{"number":"KX101","seats":180,"captain":"Ines Costa"},{"number":"KX305","seats":120,"captain":null}]
+["Ines Costa",null]
+[{"number":"KX101","seats":180},{"number":"KX230","seats":96},{"number":"KX305","seats":120}]

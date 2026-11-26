@@ -1,0 +1,155 @@
+{
+  "schemaHash": "5d286900033c5784",
+  "tables": {
+    "items": [
+      {
+        "name": "id",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/add-names.sql": {
+      "hash": "e1f8bd7dbfe9b040",
+      "params": [
+        {
+          "name": "names",
+          "type": "_text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "items",
+          "column": "id",
+          "type": "int8"
+        },
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/add-pair.sql": {
+      "hash": "37d34b4a96c18732",
+      "params": [
+        {
+          "name": "firstName",
+          "type": "text"
+        },
+        {
+          "name": "firstQty",
+          "type": "int4"
+        },
+        {
+          "name": "secondName",
+          "type": "text"
+        },
+        {
+          "name": "secondQty",
+          "type": "int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "items",
+          "column": "id",
+          "type": "int8"
+        },
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/add-rows.sql": {
+      "hash": "d3ac4c78fac4209a",
+      "params": [
+        {
+          "name": "names",
+          "type": "_text"
+        },
+        {
+          "name": "qtys",
+          "type": "_int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "items",
+          "column": "id",
+          "type": "int8"
+        },
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/stock.sql": {
+      "hash": "39be343ecd236b26",
+      "columns": [
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "int4"
+        }
+      ]
+    }
+  },
+  "types": {
+    "_int4": {
+      "array": "int4"
+    },
+    "_text": {
+      "array": "text"
+    }
+  }
+}

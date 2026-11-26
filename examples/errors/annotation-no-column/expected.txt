@@ -1,0 +1,1 @@
+src/query.sql: HSQL3013: no column price in query

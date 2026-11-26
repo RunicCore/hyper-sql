@@ -1,0 +1,1 @@
+src/query.sql: HSQL7012: /*if :p*/ must be one whole term: its brackets must close inside it, and it must not run into the next clause (ORDER BY, GROUP BY, LIMIT, UNION, …)

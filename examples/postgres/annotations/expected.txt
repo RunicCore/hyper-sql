@@ -1,0 +1,4 @@
+[{"number":"KX230","status":"scheduled","distance_km":1700,"departs":"2026-03-14T07:05:00.000Z","arrives":"2026-03-14T09:05:00.000Z"},{"number":"KX101","status":"scheduled","distance_km":2300,"departs":"2026-03-14T18:30:00.000Z","arrives":"2026-03-14T20:30:00.000Z"},{"number":"KX305","status":"delayed","distance_km":1900,"departs":"2026-03-15T09:00:00.000Z","arrives":"2026-03-15T11:00:00.000Z"}]
+[{"number":"KX230","status":"scheduled","distance_km":1700,"departs":"2026-03-14T07:05:00.000Z","arrives":"2026-03-14T09:05:00.000Z"}]
+[{"number":"KX230","status":"scheduled","distance_km":1700,"departs":"2026-03-14T07:05:00.000Z","arrives":"2026-03-14T09:05:00.000Z"}]
+src/flights-since.sql: column status: expected one of scheduled, delayed, cancelled, got text

@@ -1,0 +1,86 @@
+{
+  "schemaHash": "7c0b7dec02b064a0",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "gate",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/add-flight.sql": {
+      "hash": "b3310982445412cd",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "table": "flights",
+          "column": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "table": "flights",
+          "column": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "status",
+          "table": "flights",
+          "column": "status",
+          "type": "text"
+        }
+      ]
+    }
+  }
+}

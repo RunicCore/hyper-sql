@@ -1,0 +1,1 @@
+src/query.sql: HSQL6001: column name: it may come from a table function or a VALUES list, whose columns the mapper does not know; add -- @col name: <type>

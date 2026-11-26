@@ -1,0 +1,2 @@
+src/query.sql: HSQL7019: /*if :n*/ needs the part with the same name at the same place in the other list: (a /*if :c*/, c /*end*/) VALUES (:a /*if :c*/, :c /*end*/)
+src/query.sql: HSQL7019: /*if :m*/ needs the part with the same name at the same place in the other list: (a /*if :c*/, c /*end*/) VALUES (:a /*if :c*/, :c /*end*/)

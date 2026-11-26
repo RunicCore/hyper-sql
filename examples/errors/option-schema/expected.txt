@@ -1,0 +1,1 @@
+tsconfig.json: schema: HSQL9003: schema must be a file path, for example "db/schema.sql"

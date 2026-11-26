@@ -1,0 +1,3 @@
+[{"number":"KX305","seats":120}]
+[{"number":"KX101","origin":"AMS","destination":"LIS"},{"number":"KX102","origin":"LIS","destination":"AMS"},{"number":"KX305","origin":"KEF","destination":"LIS"}]
+[{"number":"KX230","origin":"AMS","destination":"KEF"},{"number":"KX305","origin":"KEF","destination":"LIS"}]

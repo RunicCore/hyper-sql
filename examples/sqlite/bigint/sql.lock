@@ -1,0 +1,86 @@
+{
+  "schemaHash": "fddc4a40a14535f9",
+  "tables": {
+    "titles": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "copies",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "editions",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-title.sql": {
+      "hash": "c0900b081a8ad0fc",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "titles",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "title",
+          "table": "titles",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "copies",
+          "table": "titles",
+          "column": "copies",
+          "type": "INTEGER"
+        },
+        {
+          "name": "editions",
+          "table": "titles",
+          "column": "editions",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/titles-over.sql": {
+      "hash": "ea53e46a13d6b1d5",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "titles",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "copies",
+          "table": "titles",
+          "column": "copies",
+          "type": "INTEGER"
+        },
+        {
+          "name": "editions",
+          "table": "titles",
+          "column": "editions",
+          "type": "INTEGER"
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

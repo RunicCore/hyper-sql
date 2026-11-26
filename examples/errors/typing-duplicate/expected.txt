@@ -1,0 +1,1 @@
+src/query.sql: HSQL5005: two output columns are named isbn: give one of them an alias, AS another_name

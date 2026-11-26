@@ -1,0 +1,1 @@
+src/query.sql: HSQL7024: /*sort :s …*/ has two choices named a: give each choice its own name

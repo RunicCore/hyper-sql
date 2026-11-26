@@ -1,0 +1,9 @@
+node_modules/
+.worktrees/
+.hyperts/
+.cache/
+dist/
+.local/
+
+# VitePress: the pages that its config writes
+docs/.vitepress/generated/

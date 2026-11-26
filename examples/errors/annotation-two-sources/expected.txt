@@ -1,0 +1,1 @@
+schema.sql: HSQL3011: Code is imported from two files: import each type name from one file

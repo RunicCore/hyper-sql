@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "target": "ES2022", "module": "NodeNext", "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "types": [] },
+  "contentMappers": [{ "package": "@exprtlabs/hyper-sql", "extensions": [".sql"], "options": { "dialect": "sqlite", "schema": "schema.sql", "lock": 5 } }],
+  "include": ["main.ts", "src"]
+}

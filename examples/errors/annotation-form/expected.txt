@@ -1,0 +1,1 @@
+src/query.sql: HSQL3002: malformed annotation: write -- @one

@@ -1,0 +1,136 @@
+{
+  "schemaHash": "0a623f461d4deae7",
+  "tables": {
+    "posts": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "user_id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "note",
+        "type": "TEXT",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "stars",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "public",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "users": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/seed.sql#addUser": {
+      "hash": "7daa4738fe6e0e5d",
+      "columns": []
+    },
+    "src/seed.sql#addPost": {
+      "hash": "8b680ce7b2f87fc3",
+      "columns": []
+    },
+    "src/stars-of.sql": {
+      "hash": "e1ca1f82f2cbd9b5",
+      "columns": [
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/titles-of.sql": {
+      "hash": "3cbe37f509c34dab",
+      "columns": [
+        {
+          "name": "titles",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/users-posts-or-empty.sql": {
+      "hash": "8576959ee013b672",
+      "columns": [
+        {
+          "name": "id",
+          "table": "users",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "table": "users",
+          "column": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/users-with-posts.sql": {
+      "hash": "158476e179edd899",
+      "columns": [
+        {
+          "name": "id",
+          "table": "users",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "table": "users",
+          "column": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

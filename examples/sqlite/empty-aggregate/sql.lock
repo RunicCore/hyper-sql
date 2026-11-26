@@ -1,0 +1,79 @@
+{
+  "schemaHash": "e94b8948094e18aa",
+  "tables": {
+    "authors": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "author_id",
+        "type": "INTEGER",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/book-stats.sql": {
+      "hash": "768c38d59167c831",
+      "columns": [
+        {
+          "name": "books",
+          "table": null,
+          "column": null,
+          "type": null
+        },
+        {
+          "name": "total_cents",
+          "table": null,
+          "column": null,
+          "type": null
+        },
+        {
+          "name": "top_cents",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/seed.sql#addAuthor": {
+      "hash": "4ce94604bdb0a941",
+      "columns": []
+    },
+    "src/seed.sql#addBook": {
+      "hash": "de0d360f2b36f5d0",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

@@ -1,0 +1,1 @@
+schema.sql: HSQL3010: Authors is already a name in schema.sql.ts (a table interface or a check type): give the type another name

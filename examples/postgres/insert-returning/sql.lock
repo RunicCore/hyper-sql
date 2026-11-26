@@ -1,0 +1,66 @@
+{
+  "schemaHash": "8495ae49e0d02255",
+  "tables": {
+    "flights": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/add-flight.sql": {
+      "hash": "e13316483093a5be",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "flights",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "table": "flights",
+          "column": "seats",
+          "type": "int4"
+        }
+      ]
+    }
+  }
+}

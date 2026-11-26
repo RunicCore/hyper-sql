@@ -1,0 +1,140 @@
+{
+  "schemaHash": "9ba7cb3148c031de",
+  "tables": {
+    "captains": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "captain_id",
+        "type": "int4",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/search-flights.sql": {
+      "hash": "55ac2ad637c086b7",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "min_seats",
+          "type": "int4"
+        },
+        {
+          "name": "limit",
+          "type": "int8"
+        },
+        {
+          "name": "offset",
+          "type": "int8"
+        }
+      ],
+      "forms": [
+        {
+          "flags": [
+            false
+          ],
+          "columns": [
+            {
+              "name": "number",
+              "table": "flights",
+              "column": "number",
+              "type": "text"
+            },
+            {
+              "name": "seats",
+              "table": "flights",
+              "column": "seats",
+              "type": "int4"
+            }
+          ]
+        },
+        {
+          "flags": [
+            true
+          ],
+          "columns": [
+            {
+              "name": "number",
+              "table": "flights",
+              "column": "number",
+              "type": "text"
+            },
+            {
+              "name": "seats",
+              "table": "flights",
+              "column": "seats",
+              "type": "int4"
+            },
+            {
+              "name": "captain",
+              "table": "captains",
+              "column": "name",
+              "type": "text"
+            }
+          ]
+        }
+      ]
+    },
+    "src/seed.sql#addCaptain": {
+      "hash": "815ff95b1a165fea",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "6fa53f8ce1d6d3d3",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "captainId",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

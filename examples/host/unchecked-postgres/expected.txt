@@ -1,0 +1,3 @@
+[{"number":"KX101","seats":180}]
+SELECT number, seats::text FROM flights WHERE seats >= $1 ORDER BY number: column seats: expected an integer in the safe range, got text
+no report missing

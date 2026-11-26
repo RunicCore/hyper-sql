@@ -1,0 +1,1 @@
+src/query.sql: HSQL7027: /*sort :s …*/ must hold its first choice between the marks, so that the file still runs as plain SQL: write title

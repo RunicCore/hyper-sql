@@ -1,0 +1,1 @@
+src/query.sql: HSQL4005: a join has a second ON or USING here: write the nested join in brackets, a LEFT JOIN (b JOIN c ON ..) ON ..

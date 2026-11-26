@@ -1,0 +1,97 @@
+{
+  "schemaHash": "4a46231d787f88eb",
+  "tables": {
+    "seats": [
+      {
+        "name": "flight",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seat",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "cabin",
+        "type": "cabin",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "upgrade_to",
+        "type": "cabin",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/seats-in.sql": {
+      "hash": "56c7c9b210968e44",
+      "params": [
+        {
+          "name": "flight",
+          "type": "text"
+        },
+        {
+          "name": "cabin",
+          "type": "cabin"
+        }
+      ],
+      "columns": [
+        {
+          "name": "seat",
+          "table": "seats",
+          "column": "seat",
+          "type": "text"
+        },
+        {
+          "name": "cabin",
+          "table": "seats",
+          "column": "cabin",
+          "type": "cabin"
+        },
+        {
+          "name": "upgrade_to",
+          "table": "seats",
+          "column": "upgrade_to",
+          "type": "cabin"
+        }
+      ]
+    },
+    "src/seed.sql#addSeat": {
+      "hash": "f71b85f5e8897ff4",
+      "params": [
+        {
+          "name": "flight",
+          "type": "text"
+        },
+        {
+          "name": "seat",
+          "type": "text"
+        },
+        {
+          "name": "cabin",
+          "type": "cabin"
+        },
+        {
+          "name": "upgradeTo",
+          "type": "cabin"
+        }
+      ],
+      "columns": []
+    }
+  },
+  "types": {
+    "cabin": {
+      "enum": [
+        "economy",
+        "premium",
+        "business"
+      ]
+    }
+  }
+}

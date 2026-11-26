@@ -1,0 +1,168 @@
+{
+  "schemaHash": "a023ce591bce7384",
+  "tables": {
+    "posts": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "tags",
+        "type": "_text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "posted",
+        "type": "timestamp",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "stock": [
+      {
+        "name": "item",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-post.sql": {
+      "hash": "f7bb306c29b78140",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "tags",
+          "type": "_text"
+        },
+        {
+          "name": "posted",
+          "type": "timestamp"
+        }
+      ],
+      "columns": []
+    },
+    "src/add-stock.sql": {
+      "hash": "db1fe07ade8f3138",
+      "params": [
+        {
+          "name": "items",
+          "type": "_int8"
+        },
+        {
+          "name": "qtys",
+          "type": "_int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/notify.sql": {
+      "hash": "fd42663f5912cab7",
+      "params": [
+        {
+          "name": "payload",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "pg_notify",
+          "table": null,
+          "column": null,
+          "type": "void"
+        }
+      ]
+    },
+    "src/older-than.sql": {
+      "hash": "38ea67c5693aba69",
+      "params": [
+        {
+          "name": "age",
+          "type": "interval"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "posts",
+          "column": "id",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/stock-of.sql": {
+      "hash": "14933467455fb3d8",
+      "columns": [
+        {
+          "name": "item",
+          "table": "stock",
+          "column": "item",
+          "type": "int8"
+        },
+        {
+          "name": "qty",
+          "table": "stock",
+          "column": "qty",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/with-any-tag.sql": {
+      "hash": "389a1332d6847daf",
+      "params": [
+        {
+          "name": "tags",
+          "type": "_text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "posts",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "title",
+          "table": "posts",
+          "column": "title",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "types": {
+    "_int4": {
+      "array": "int4"
+    },
+    "_int8": {
+      "array": "int8"
+    },
+    "_text": {
+      "array": "text"
+    }
+  }
+}

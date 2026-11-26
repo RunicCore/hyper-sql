@@ -1,0 +1,1 @@
+src/query.sql:1:131: HSQL7030: flag d is one flag too many: a statement has at most 3 flags, one form for each combination, so split it into named statements

@@ -1,0 +1,1 @@
+src/query.sql: HSQL6004: column doubled: the database cannot solve the type of an expression; add -- @col doubled: <type>

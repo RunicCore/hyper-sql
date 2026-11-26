@@ -1,0 +1,10 @@
+Mara Lind: The Salt Road public, Night Ferries (draft)
+Tomas Reyes: Harbour Lights public
+{"id":1,"name":"Mara Lind","posts":[{"id":1,"title":"The Salt Road","note":null,"public":1,"kind":"post"},{"id":2,"title":"Night Ferries","note":"draft","public":0,"kind":"post"}]}
+Mara Lind has 2 posts
+Tomas Reyes has 1 posts
+Ines Okafor has 0 posts
+{"titles":["The Salt Road","Night Ferries"]}
+{"titles":[]}
+{"posts":[{"title":"The Salt Road","stars":5},{"title":"Night Ferries","stars":3}]}
+src/stars-of.sql: column posts: expected JSON that the check function accepts, got text

@@ -1,0 +1,1 @@
+src/query.sql: HSQL7025: s is the name of two sorts with different choices: give each its own name, or write the same choices

@@ -1,0 +1,1 @@
+HSQL8001: db/schema.sql not found: set "schema" to the file that holds the DDL

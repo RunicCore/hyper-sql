@@ -1,0 +1,5 @@
+pages: number 320
+edition: string second
+cover: blob of 3 bytes
+translator: null
+[{"isbn":"978-0-00-000001-7","value":320},{"isbn":"978-0-00-000003-1","value":412}]

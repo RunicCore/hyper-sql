@@ -1,0 +1,1 @@
+src/query.sql: HSQL7029: p is the name of marks of two kinds (a value /*if :p*/, a flag /*on :p*/, a sort /*sort :p …*/): give each its own name

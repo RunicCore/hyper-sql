@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PGlite, TypeScript 6 and Monaco probe</title>
+<link rel="stylesheet" href="/monaco/min/vs/editor/editor.main.css">
+<pre id="out">running...</pre>
+<div id="editor" style="width: 640px; height: 120px; border: 1px solid #888"></div>
+<!-- Plain scripts: TypeScript 6 sets the global ts, Monaco's AMD loader sets the global require. No bundler. -->
+<script src="/ts6/typescript.js"></script>
+<script src="/monaco/min/vs/loader.js"></script>
+<script type="module">
+import { PGlite } from '/pglite/index.js'
+import { probeLibs } from './libs.mjs'
+const out = document.getElementById('out')
+
+// Monaco from its AMD build: the loader finds vs/editor/editor.main and its chunks under paths.vs.
+async function showEditor() {
+  window.require.config({ paths: { vs: '/monaco/min/vs' } })
+  const monaco = await new Promise((resolve, reject) => window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject))
+  const host = document.getElementById('editor')
+  const editor = monaco.editor.create(host, { value: 'SELECT 1', language: 'sql', automaticLayout: true })
+  const version = (await (await fetch('/monaco/package.json')).json()).version
+  const shown = editor.getValue() === 'SELECT 1' && host.querySelector('.monaco-editor') !== null && host.clientHeight > 0
+  return shown ? { kind: 'shown', version } : { kind: 'absent', reason: 'the editor did not render' }
+}
+
+try {
+  const monaco = await showEditor().catch((e) => ({ kind: 'absent', reason: `failed to load: ${e}` }))
+  const es5Lib = await (await fetch('/ts6/lib.es5.d.ts')).text()
+  const lines = await probeLibs({ PGlite, ts: window.ts, es5Lib, monaco })
+  out.textContent = lines.join('\n')
+  for (const line of lines) console.log(line)
+} catch (e) {
+  out.textContent = `PROBE RESULT: pglite=unknown describe=no typescript=unknown typeError=no monaco=no (${e})`
+  console.log(out.textContent)
+}
+</script>

@@ -1,0 +1,8 @@
+{"changes":1}
+{"changes":1}
+{"changes":1}
+{"action":"UPDATE","sku":"A1","qty":20,"note":"new box","incoming_qty":20}
+{"action":"DELETE","sku":"A2","qty":7,"note":null,"incoming_qty":null}
+{"action":"INSERT","sku":"B1","qty":3,"note":null,"incoming_qty":3}
+{"sku":"A1","qty":20,"note":"new box"}
+{"sku":"B1","qty":3,"note":null}

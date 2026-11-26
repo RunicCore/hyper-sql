@@ -1,0 +1,57 @@
+{
+  "schemaHash": "d51c4024e2502a3e",
+  "tables": {
+    "incoming": [
+      {
+        "name": "sku",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "label",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ],
+    "stock": [
+      {
+        "name": "sku",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/query.sql": {
+      "hash": "0a501c40177e12e9",
+      "params": [
+        {
+          "name": "min",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

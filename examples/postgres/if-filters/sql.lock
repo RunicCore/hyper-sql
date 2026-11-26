@@ -1,0 +1,114 @@
+{
+  "schemaHash": "c3cebe007606c66c",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "gate",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/find-flights.sql": {
+      "hash": "7350c7793e7f0b28",
+      "params": [
+        {
+          "name": "origin",
+          "type": "text"
+        },
+        {
+          "name": "max_seats",
+          "type": "int4"
+        },
+        {
+          "name": "gate",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "table": "flights",
+          "column": "origin",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "table": "flights",
+          "column": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "table": "flights",
+          "column": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "gate",
+          "table": "flights",
+          "column": "gate",
+          "type": "text"
+        }
+      ]
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "56e753b3e73842cf",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "gate",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

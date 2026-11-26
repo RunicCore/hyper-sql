@@ -1,0 +1,15 @@
+Mara Lind: The Salt Road 1200 posted, Night Ferries 85
+Tomas Reyes: Harbour Lights 40
+Mara Lind: 2
+Tomas Reyes: 1
+Ines Okafor: null
+Mara Lind: 2
+Tomas Reyes: 1
+Ines Okafor: 0
+{"posts":[{"id":1,"title":"The Salt Road"},{"id":2,"title":"Night Ferries"}]}
+{"posts":[]}
+{"posts":[{"id":1,"title":"The Salt Road"},{"id":2,"title":"Night Ferries"}]}
+{"posts":null}
+{"posts":null}
+{"prices":[{"id":1,"price":12.5,"exact":"12.50","approx":12.5},{"id":2,"price":3.141592653589793,"exact":"3.14159265358979323846","approx":3.141592653589793}]}
+src/users-with-posts.sql: column posts: expected JSON that the check function accepts, got text

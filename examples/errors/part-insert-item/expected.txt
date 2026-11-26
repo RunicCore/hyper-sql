@@ -1,0 +1,2 @@
+src/query.sql: HSQL7017: /*if :n*/ must be one item of the list with its comma in front: (a /*if :c*/, c /*end*/) VALUES (:a /*if :c*/, :c /*end*/)
+src/query.sql: HSQL7017: /*if :n*/ must be one item of the list with its comma in front: (a /*if :c*/, c /*end*/) VALUES (:a /*if :c*/, :c /*end*/)

@@ -1,0 +1,51 @@
+<svg class="hs-svg-dyn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 264" role="img" aria-labelledby="dyn-title dyn-desc">
+  <title id="dyn-title">How optional SQL blocks stay type-safe</title>
+  <desc id="dyn-desc">A query with /*if*/, /*on*/, and /*sort*/ comment blocks stays valid plain SQL, gets every variant verified by hyper-sql pull, and caches each rendered SQL variant at runtime with dense parameter numbering.</desc>
+  <defs>
+    <marker id="hs-arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--vp-c-brand-1, #4338ca)"/>
+    </marker>
+  </defs>
+
+  <style>
+    .hs-svg-dyn .card   { fill: var(--vp-c-bg-soft, #f6f6f7); stroke: var(--vp-c-divider, #d4d4d8); stroke-width: 1.2; }
+    .hs-svg-dyn .inner  { fill: var(--vp-c-bg, #ffffff); stroke: var(--vp-c-divider, #e2e2e3); stroke-width: 1; }
+    .hs-svg-dyn .t-head { font: 700 13.5px system-ui, -apple-system, sans-serif; fill: var(--vp-c-text-1, #1e1e24); }
+    .hs-svg-dyn .t-sub  { font: 500 12px system-ui, -apple-system, sans-serif; fill: var(--vp-c-text-2, #52525b); }
+    .hs-svg-dyn .t-code { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--vp-c-text-1, #1e1e24); }
+    .hs-svg-dyn .t-mark { fill: var(--vp-c-brand-1, #4338ca); font-weight: 600; }
+    .hs-svg-dyn .t-ok   { fill: var(--hs-ok, #059669); font-weight: 600; }
+    .hs-svg-dyn .t-warn { fill: var(--hs-warn, #b45309); font-weight: 600; }
+  </style>
+
+  <!-- Left: One .sql query -->
+  <rect class="card" x="14" y="16" width="386" height="232" rx="13"/>
+  <text class="t-head" x="32" y="42">One valid .sql file (no string building)</text>
+  <rect class="inner" x="28" y="56" width="358" height="148" rx="9"/>
+  <text class="t-code" x="40" y="80">SELECT isbn, title</text>
+  <text class="t-code" x="40" y="100"><tspan class="t-ok">/*on :withPrice*/</tspan>, price_cents <tspan class="t-ok">/*end*/</tspan></text>
+  <text class="t-code" x="40" y="120">FROM books WHERE 1 = 1</text>
+  <text class="t-code" x="40" y="140"><tspan class="t-mark">/*if :max*/</tspan> AND price_cents &lt;= :max <tspan class="t-mark">/*end*/</tspan></text>
+  <text class="t-code" x="40" y="160">ORDER BY <tspan class="t-warn">/*sort :by title = title |</tspan></text>
+  <text class="t-code" x="40" y="178"><tspan class="t-warn">  price = price_cents*/</tspan> title <tspan class="t-warn">/*end*/</tspan></text>
+  <text class="t-sub" x="32" y="228">Every comment block on = standard runnable SQL</text>
+
+  <!-- Arrows to right column -->
+  <line x1="400" y1="78" x2="444" y2="78" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-d)"/>
+  <line x1="400" y1="186" x2="444" y2="186" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-d)"/>
+
+  <!-- Right top: Variant A -->
+  <rect class="card" x="450" y="16" width="456" height="106" rx="13"/>
+  <text class="t-head" x="468" y="40">Call: { by: 'title' }</text>
+  <text class="t-sub" x="620" y="40" style="fill: var(--hs-ok, #059669); font-weight: 600;">→ { isbn; title }[]</text>
+  <rect class="inner" x="466" y="52" width="424" height="54" rx="8"/>
+  <text class="t-code" x="478" y="74">SELECT isbn, title FROM books</text>
+  <text class="t-code" x="478" y="93">WHERE 1 = 1 ORDER BY title   <tspan style="fill: var(--vp-c-text-3, #8e8e93);">// params: []</tspan></text>
+
+  <!-- Right bottom: Variant B -->
+  <rect class="card" x="450" y="142" width="456" height="106" rx="13"/>
+  <text class="t-head" x="468" y="166">Call: { withPrice: true, max: 1500, by: 'price' }</text>
+  <rect class="inner" x="466" y="178" width="424" height="54" rx="8"/>
+  <text class="t-code" x="478" y="200">SELECT isbn, title, price_cents FROM books</text>
+  <text class="t-code" x="478" y="219">WHERE 1 = 1 AND price_cents &lt;= ?1 ORDER BY price_cents</text>
+</svg>

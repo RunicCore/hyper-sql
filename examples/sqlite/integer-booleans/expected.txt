@@ -1,0 +1,4 @@
+[{"isbn":"978-0-00-000001-7","in_print":true,"signed":true,"cheap":false},{"isbn":"978-0-00-000002-4","in_print":true,"signed":null,"cheap":true}]
+[{"isbn":"978-0-00-000003-1","in_print":false,"signed":false,"cheap":false}]
+1
+["978-0-00-000002-4","978-0-00-000003-1"]

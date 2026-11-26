@@ -1,0 +1,100 @@
+{
+  "schemaHash": "e94d21e027d1b9ff",
+  "tables": {
+    "airports": [
+      {
+        "name": "code",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "city",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/airports-with-departures.sql": {
+      "hash": "6700f89c43ccd2b9",
+      "columns": [
+        {
+          "name": "city",
+          "table": "airports",
+          "column": "city",
+          "type": "text"
+        },
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        }
+      ]
+    },
+    "src/seed.sql#addAirport": {
+      "hash": "050889a5a9c6c70b",
+      "params": [
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "b1ed49f4a9a4387e",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

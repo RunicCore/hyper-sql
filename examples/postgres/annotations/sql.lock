@@ -1,0 +1,110 @@
+{
+  "schemaHash": "03fe2a7f8842e895",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "distance_km",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "departs",
+        "type": "timestamptz",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/flights-since.sql": {
+      "hash": "f5ff564181db22b2",
+      "params": [
+        {
+          "name": "since",
+          "type": "timestamptz"
+        },
+        {
+          "name": "limit",
+          "type": "int8"
+        }
+      ],
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "table": "flights",
+          "column": "status",
+          "type": "text"
+        },
+        {
+          "name": "distance_km",
+          "table": "flights",
+          "column": "distance_km",
+          "type": "int8"
+        },
+        {
+          "name": "departs",
+          "table": "flights",
+          "column": "departs",
+          "type": "timestamptz"
+        },
+        {
+          "name": "arrives",
+          "table": null,
+          "column": null,
+          "type": "timestamptz"
+        }
+      ]
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "7a9963342b2c4d0d",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "distanceKm",
+          "type": "int8"
+        },
+        {
+          "name": "departs",
+          "type": "timestamptz"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#divertFlight": {
+      "hash": "8b5929c5fe1cb32b",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

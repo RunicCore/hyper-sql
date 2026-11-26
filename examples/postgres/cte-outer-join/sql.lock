@@ -1,0 +1,134 @@
+{
+  "schemaHash": "890bc423259b5031",
+  "tables": {
+    "airports": [
+      {
+        "name": "code",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "city",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "bookings": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "flight",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "passengers",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/booked-flights.sql": {
+      "hash": "7b43ecc7a9698719",
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "booked_flight",
+          "table": "bookings",
+          "column": "flight",
+          "type": "text"
+        }
+      ]
+    },
+    "src/seed.sql#addAirport": {
+      "hash": "050889a5a9c6c70b",
+      "params": [
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "b1ed49f4a9a4387e",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addBooking": {
+      "hash": "2a2249d5eeb00036",
+      "params": [
+        {
+          "name": "flight",
+          "type": "text"
+        },
+        {
+          "name": "passengers",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

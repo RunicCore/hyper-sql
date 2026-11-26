@@ -1,0 +1,1 @@
+src/query.sql: HSQL7013: parameter :max is used in /*if :min*/ and outside it: use it in one place

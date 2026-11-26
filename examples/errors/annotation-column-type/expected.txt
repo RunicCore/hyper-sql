@@ -1,0 +1,1 @@
+schema.sql: HSQL3012: column flights.gate: the database type point has no TypeScript type here; add -- @type <type> on the column

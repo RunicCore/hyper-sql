@@ -1,0 +1,83 @@
+{
+  "schemaHash": "92c1b74cfd488ae5",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "blurb",
+        "type": "TEXT",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "revision",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/book-by-isbn.sql": {
+      "hash": "d3b23531e91db44d",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "blurb",
+          "table": "books",
+          "column": "blurb",
+          "type": "TEXT"
+        },
+        {
+          "name": "price_cents",
+          "table": "books",
+          "column": "price_cents",
+          "type": "INTEGER"
+        },
+        {
+          "name": "revision",
+          "table": "books",
+          "column": "revision",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/seed.sql#addBook": {
+      "hash": "c50381ee753d2e2e",
+      "columns": []
+    },
+    "src/update-book.sql": {
+      "hash": "916a6ed5225c8a59",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

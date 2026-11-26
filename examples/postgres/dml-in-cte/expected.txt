@@ -1,0 +1,2 @@
+[{"id":1,"flight":"KX101","seat":null,"destination":"LIS"}]
+[{"id":2,"flight":"KX230","seat":null,"destination":"KEF"}]

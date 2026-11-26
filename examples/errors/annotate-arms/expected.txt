@@ -1,0 +1,1 @@
+src/query.sql: HSQL6010: column title: its UNION, INTERSECT or EXCEPT arms have different types; add -- @col title: <type>

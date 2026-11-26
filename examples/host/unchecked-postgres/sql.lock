@@ -1,0 +1,100 @@
+{
+  "schemaHash": "2cebd815f5ddac60",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "reports": [
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "sql",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/report-sql.sql": {
+      "hash": "567ec770cf443b2d",
+      "params": [
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "sql",
+          "table": "reports",
+          "column": "sql",
+          "type": "text"
+        }
+      ]
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "b1ed49f4a9a4387e",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addReport": {
+      "hash": "7daa8eb703e02ecf",
+      "params": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "sql",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

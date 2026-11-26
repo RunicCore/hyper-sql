@@ -1,0 +1,167 @@
+// The list of the example projects (examples/sqlite and examples/postgres) that the playground's picker and the docs' Examples page show: topics in learning order, and in each topic
+// the folder name, the title and a short line that says what the example shows. A name is the same folder in both dialects, so one row serves both. A folder with no row stops the
+// build (entryOf), so a new example gets its place here.
+export const TOPICS = [
+  ['Start here', [
+    ['one-statement', 'One query, one function', 'A single-statement .sql file exports one typed function.'],
+    ['parameters', 'Parameters', 'Use :name placeholders in SQL and pass values as a typed object.'],
+    ['one-and-many', 'One row or many', 'Choose between returning a single row or an array of rows.'],
+    ['named-statements', 'Multiple queries in one file', 'Use -- @name to export several functions from a single .sql file.'],
+    ['annotations', 'Type annotations', 'Override or brand a column, expression, or parameter type.'],
+  ]],
+  ['Writing data', [
+    ['insert-returning', 'INSERT with RETURNING', 'Get the newly inserted rows back, typed from the RETURNING clause.'],
+    ['insert-many', 'Bulk inserts', 'Three ways to insert multiple rows in a single statement.'],
+    ['insert-select', 'INSERT from SELECT', 'Insert rows from a subquery or from an array parameter.'],
+    ['optional-columns', 'Optional INSERT columns', 'Omit columns from an INSERT when the caller leaves them undefined.'],
+    ['optional-set', 'Partial UPDATE', 'Update only the columns the caller provides.'],
+    ['merge', 'MERGE', 'Upsert rows in one statement, with or without RETURNING.'],
+    ['dml-in-cte', 'Write and read in one query', 'Run an INSERT inside a CTE, then join and return the inserted rows.'],
+  ]],
+  ['Dynamic queries', [
+    ['if-filters', 'Optional filters', 'Include a WHERE condition only when its parameter is provided.'],
+    ['flags', 'Boolean flags', 'Toggle SQL fragments on or off with a boolean flag.'],
+    ['sort-choices', 'Dynamic ORDER BY', 'Let callers pick from a safe, fixed list of sort orders.'],
+    ['search-page', 'Search page', 'Combine optional filters, boolean flags, and dynamic sorting in one query.'],
+  ]],
+  ['Lists, arrays, and JSON', [
+    ['in-list', 'Match a list (SQLite)', 'Pass an array parameter and match it with IN + json_each.'],
+    ['any-list', 'Match a list (Postgres)', 'Pass an array parameter and match it with = ANY.'],
+    ['array-params', 'Array parameters', 'Pass Postgres arrays and expand them into rows with unnest.'],
+    ['arrays', 'Array columns', 'Read Postgres array columns as typed TypeScript arrays.'],
+    ['json-each', 'Rows from JSON', 'Query json_each and json_tree without manual annotations.'],
+    ['table-functions', 'Table functions and VALUES', 'Read rows from LATERAL, unnest, generate_series, and VALUES.'],
+    ['nested-rows', 'Nested rows', 'Fetch child rows as a typed JSON array inside each parent row.'],
+  ]],
+  ['Nullability', [
+    ['left-join', 'LEFT JOIN', 'Columns from the right-hand table automatically become nullable.'],
+    ['full-join', 'FULL JOIN', 'Columns from both tables automatically become nullable.'],
+    ['cte-outer-join', 'CTE behind an outer join', 'A CTE on the outer side of a LEFT JOIN produces nullable columns.'],
+    ['coalesce', 'coalesce', 'A non-null fallback argument makes the result non-null.'],
+    ['empty-aggregate', 'Aggregates on empty tables', 'count() returns 0, while sum() and max() can return null.'],
+    ['scalar-subquery', 'Scalar subqueries', 'A subquery in the SELECT list is typed as nullable.'],
+    ['rollup', 'ROLLUP subtotals', 'Grouped columns become nullable in ROLLUP subtotal rows.'],
+    ['views', 'Views', 'Query a view like a table, with all view columns typed as nullable.'],
+  ]],
+  ['Column types', [
+    ['bigint', '64-bit bigints (SQLite)', 'Read SQLite INTEGER columns as bigint for values beyond ±2^53.'],
+    ['int8-bigint', 'int8 as bigint', 'Postgres int8 maps to bigint by default.'],
+    ['int8-number', 'int8 as number', 'Map all Postgres int8 columns to number via project options.'],
+    ['integer-booleans', 'Booleans in SQLite', 'Read and write 0/1 INTEGER columns as TypeScript booleans.'],
+    ['any-column', 'ANY columns', 'Handle mixed-type ANY columns in SQLite STRICT tables.'],
+    ['timestamp-date', 'Timestamps as Date', 'Decode and bind Postgres timestamps as UTC Date objects.'],
+    ['enums', 'Enums', 'Postgres enums map automatically to string literal unions.'],
+    ['json-check', 'Validated JSON columns', 'Type a JSON column using a runtime type guard function.'],
+  ]],
+]
+
+const ENTRIES = new Map(TOPICS.flatMap(([topic, rows]) => rows.map(([name, title, summary]) => [name, { topic, title, summary }])))
+const ORDER = [...ENTRIES.keys()]
+
+// The row of an example folder, with its place in the list: `order` sorts the rows of the topics in the order above.
+export const entryOf = (group, name) => {
+  const entry = ENTRIES.get(name)
+  if (entry === undefined) throw new Error('examples/' + group + '/' + name + ': no row in scripts/example-catalog.js')
+  return { ...entry, order: ORDER.indexOf(name) }
+}
+
+// The short title of each error folder (examples/errors, examples/type-errors) in the playground's picker: what is wrong, in a few words. The full message is in the Problems tab, and the
+// folder's README has the fix. A folder with no title stops the build (errorTitleOf).
+const ERROR_TITLES = new Map([
+  ['nullable-column', 'Accessing a nullable column'],
+  ['param-type', 'Wrong parameter type'],
+  ['row-field', 'Reading an unselected column'],
+  ['unknown-field', 'Misspelled parameter name'],
+  ['unclosed-comment', 'Unclosed block comment'],
+  ['unclosed-quoted-name', 'Unclosed quoted identifier'],
+  ['unclosed-string', 'Unclosed string literal'],
+  ['shape-from', 'Malformed FROM item'],
+  ['shape-nested-join', 'Unparenthesized nested join'],
+  ['shape-statement', 'Unsupported statement kind'],
+  ['shape-with', 'Malformed WITH clause'],
+  ['typing-duplicate', 'Duplicate output column name'],
+  ['typing-natural', 'NATURAL JOIN'],
+  ['typing-star', 'Unresolvable SELECT *'],
+  ['typing-using', 'JOIN ... USING'],
+  ['annotation-before-name', 'Annotation before first @name'],
+  ['annotation-check-column', 'JSON check on non-JSON column'],
+  ['annotation-column-type', 'Unsupported schema column type'],
+  ['annotation-export-name', 'Reserved word as export name'],
+  ['annotation-form', 'Malformed annotation'],
+  ['annotation-no-column', 'Annotation on nonexistent column'],
+  ['annotation-no-param', 'Annotation on nonexistent parameter'],
+  ['annotation-no-read', 'Unsupported column read type'],
+  ['annotation-no-read-param', 'Unsupported array parameter type'],
+  ['annotation-one-on-dml', '@one on a write statement'],
+  ['annotation-second-declare', 'Duplicate column annotation'],
+  ['annotation-second-name', 'Duplicate statement @name'],
+  ['annotation-second-result', 'Duplicate result annotation'],
+  ['annotation-sql-before-name', 'SQL before first @name'],
+  ['annotation-two-sources', 'Type imported from two files'],
+  ['annotation-type-name-taken', 'Type name already in use'],
+  ['annotation-type-no-column', '@type not attached to a column'],
+  ['annotation-type-not-in-schema', '@type on missing schema column'],
+  ['annotation-unknown-tag', 'Unknown annotation tag'],
+  ['annotation-unproven', 'Incompatible annotation type'],
+  ['annotate-arms', 'Mismatched UNION column types'],
+  ['annotate-call', 'Unknown table function column'],
+  ['annotate-conflict', 'Conflicting parameter types'],
+  ['annotate-db-type', 'Unsupported database type'],
+  ['annotate-expression', 'Untyped expression column'],
+  ['annotate-mixed', 'Mixed argument types in call'],
+  ['annotate-shape', 'Uninferred parameter type'],
+  ['annotate-table', 'Table missing from sql.lock'],
+  ['annotate-unresolved', 'Unresolved column reference'],
+  ['part-elsewhere', 'Optional block in invalid position'],
+  ['part-first-term', 'Optional block as first WHERE term'],
+  ['part-insert-item', 'INSERT block with multiple items'],
+  ['part-insert-pair', 'Unmatched optional INSERT column'],
+  ['part-insert-rows', 'Optional column in multi-row INSERT'],
+  ['part-malformed', 'Malformed comment directive'],
+  ['part-mark-value', 'Flag name reused as value parameter'],
+  ['part-merge', 'Optional block inside MERGE'],
+  ['part-nested', 'Nested optional blocks'],
+  ['part-no-default', 'Optional INSERT column has no default'],
+  ['part-no-use', 'Optional block ignores its parameter'],
+  ['part-not-term', 'Optional block is not a whole AND term'],
+  ['part-not-whole', 'Optional block crosses clause boundary'],
+  ['part-or-before', 'Optional block after OR'],
+  ['part-or-part', 'Optional block breaks OR precedence'],
+  ['part-outside', 'Parameter used inside and outside block'],
+  ['part-select', 'Optional block in SELECT list'],
+  ['part-set-item', 'SET block with multiple items'],
+  ['part-sort-choices', 'Sort name with conflicting choices'],
+  ['part-sort-drift', 'Sort default doesn\'t match first choice'],
+  ['part-sort-duplicate', 'Duplicate sort choice name'],
+  ['part-sort-form', 'Malformed sort choices'],
+  ['part-sort-place', 'Sort block outside ORDER BY'],
+  ['part-stray-end', 'Stray /*end*/'],
+  ['part-too-many-flags', 'More than 3 flags in one statement'],
+  ['part-trailing-and', 'Optional block ends with AND'],
+  ['part-two-roles', 'Name reused across directive kinds'],
+  ['part-unclosed', 'Unclosed optional block'],
+  ['pull-indeterminate-type', 'Uninferred Postgres parameter type'],
+  ['pull-no-schema', 'Schema file not found'],
+  ['pull-not-in-schema', 'Table missing from schema.sql'],
+  ['pull-not-strict', 'Non-STRICT SQLite table'],
+  ['pull-param-conflict', 'Conflicting parameter types across variants'],
+  ['pull-query-error', 'Database rejected query'],
+  ['pull-schema-error', 'Database rejected schema.sql'],
+  ['pull-transaction', 'Transaction statement in schema.sql'],
+  ['option-dialect', 'Missing or invalid dialect'],
+  ['option-lock', 'Invalid lock path option'],
+  ['option-not-object', 'Options is not an object'],
+  ['option-schema', 'Invalid schema path option'],
+  ['option-sqlite-strict', 'Invalid sqliteStrict option'],
+  ['option-types', 'Invalid types option'],
+  ['option-unknown', 'Unknown option key'],
+  ['lock-missing', 'Missing sql.lock'],
+  ['lock-stale', 'Outdated sql.lock'],
+  ['lock-unreadable', 'Corrupt sql.lock'],
+])
+
+export const errorTitleOf = (group, name) => {
+  const title = ERROR_TITLES.get(name)
+  if (title === undefined) throw new Error('examples/' + group + '/' + name + ': no title in scripts/example-catalog.js')
+  return title
+}

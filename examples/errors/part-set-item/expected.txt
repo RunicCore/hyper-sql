@@ -1,0 +1,1 @@
+src/query.sql: HSQL7015: /*if :t*/ must be one whole SET item with its comma: write SET /*if :p*/ c = :p, /*end*/ updated = now()

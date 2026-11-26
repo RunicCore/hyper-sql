@@ -1,0 +1,1 @@
+src/query.sql: HSQL7028: f is the name of /*on :f*/ or /*off :f*/, which has no value: take :f out of the SQL, or give the value its own name

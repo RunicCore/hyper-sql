@@ -1,0 +1,15 @@
+CREATE TABLE posts (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE tags (
+  id INTEGER PRIMARY KEY,
+  label TEXT NOT NULL UNIQUE
+) STRICT;
+
+CREATE TABLE post_tags (
+  post_id INTEGER NOT NULL REFERENCES posts (id),
+  tag_id INTEGER NOT NULL REFERENCES tags (id),
+  PRIMARY KEY (post_id, tag_id)
+) STRICT;

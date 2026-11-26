@@ -1,0 +1,97 @@
+{
+  "schemaHash": "c9d076d63d3619ee",
+  "tables": {
+    "authors": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "author_id",
+        "type": "INTEGER",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ],
+    "orders": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/ordered-books.sql": {
+      "hash": "45a9eef8bd300f6e",
+      "columns": [
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "ordered_isbn",
+          "table": "orders",
+          "column": "isbn",
+          "type": "TEXT"
+        }
+      ]
+    },
+    "src/seed.sql#addAuthor": {
+      "hash": "4ce94604bdb0a941",
+      "columns": []
+    },
+    "src/seed.sql#addBook": {
+      "hash": "de0d360f2b36f5d0",
+      "columns": []
+    },
+    "src/seed.sql#addOrder": {
+      "hash": "690a21b1bb4b0756",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

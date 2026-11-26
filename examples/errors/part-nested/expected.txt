@@ -1,0 +1,1 @@
+src/query.sql: HSQL7002: a mark inside a part: marks do not nest, so close the part with /*end*/ first

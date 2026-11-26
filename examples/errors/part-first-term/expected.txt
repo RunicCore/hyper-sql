@@ -1,0 +1,1 @@
+src/query.sql: HSQL7007: /*if :p*/ must follow another term: write WHERE 1 = 1 /*if :p*/ AND … /*end*/ (HAVING 1 = 1 for HAVING), and keep the WHERE word outside the part

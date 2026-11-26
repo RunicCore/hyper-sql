@@ -1,0 +1,2 @@
+{"flights":0,"total_seats":null,"top_seats":null}
+{"flights":2,"total_seats":276,"top_seats":180}

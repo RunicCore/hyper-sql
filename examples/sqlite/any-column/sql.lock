@@ -1,0 +1,72 @@
+{
+  "schemaHash": "912be9add6c4c524",
+  "tables": {
+    "book_facts": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "fact",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "value",
+        "type": "ANY",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-fact.sql": {
+      "hash": "1a9abb7db19dacc2",
+      "columns": []
+    },
+    "src/facts-of.sql": {
+      "hash": "1f9ad4ee6a924cf8",
+      "columns": [
+        {
+          "name": "fact",
+          "table": "book_facts",
+          "column": "fact",
+          "type": "TEXT"
+        },
+        {
+          "name": "value",
+          "table": "book_facts",
+          "column": "value",
+          "type": "ANY"
+        }
+      ]
+    },
+    "src/page-counts.sql": {
+      "hash": "6c09e2c8a53b7ad9",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "book_facts",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "value",
+          "table": "book_facts",
+          "column": "value",
+          "type": "ANY"
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

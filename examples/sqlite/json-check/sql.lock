@@ -1,0 +1,60 @@
+{
+  "schemaHash": "76f133a22365f506",
+  "tables": {
+    "authors": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "profile",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-author.sql": {
+      "hash": "8825e48d8859c14b",
+      "columns": [
+        {
+          "name": "id",
+          "table": "authors",
+          "column": "id",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/profile-of.sql": {
+      "hash": "f11468f851b54eb2",
+      "columns": [
+        {
+          "name": "name",
+          "table": "authors",
+          "column": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "profile",
+          "table": "authors",
+          "column": "profile",
+          "type": "TEXT"
+        }
+      ]
+    },
+    "src/seed.sql#addBrokenAuthors": {
+      "hash": "44b4846af338f0a5",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

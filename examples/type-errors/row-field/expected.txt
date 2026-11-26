@@ -1,0 +1,1 @@
+main.ts(7,17): error TS2339: Property 'author' does not exist on type 'BookByIsbnRow'.

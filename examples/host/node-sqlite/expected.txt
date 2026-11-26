@@ -1,0 +1,4 @@
+{"changes":1,"lastInsertRowid":1}
+{"changes":1,"lastInsertRowid":2}
+{"id":2,"isbn":"978-0-00-000002-4","title":"Night Ferries","price_cents":990}
+undefined

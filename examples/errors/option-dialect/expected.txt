@@ -1,0 +1,1 @@
+tsconfig.json: dialect: HSQL9002: dialect is required and must be "sqlite" or "postgres"

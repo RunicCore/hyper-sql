@@ -1,0 +1,1 @@
+schema.sql: HSQL3017: column books.price_cents is INTEGER, and the check form reads JSON text: write the annotation on a TEXT (SQLite) or json or jsonb (Postgres) column, or write it without check

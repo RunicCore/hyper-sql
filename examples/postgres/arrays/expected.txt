@@ -1,0 +1,7 @@
+{"stops":["KEF","LIS"]}
+{"stops":[]}
+{"stops":["LIS",null,"NULL"]}
+{"stops":["a,b","x\"y"]}
+{"legs":[3,null]}
+{"stops":["a,b","x\"y"]}
+src/stops-named.sql: column stops: expected text, got NULL

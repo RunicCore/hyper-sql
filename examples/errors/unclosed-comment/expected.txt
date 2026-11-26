@@ -1,0 +1,1 @@
+src/query.sql:1:1: HSQL2003: unclosed comment: add the closing */

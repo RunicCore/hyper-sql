@@ -1,0 +1,10 @@
+CREATE TABLE books (
+  isbn TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  price_cents INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE reports (
+  name TEXT PRIMARY KEY,
+  sql TEXT NOT NULL
+) STRICT;

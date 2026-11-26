@@ -1,0 +1,20 @@
+{
+  "name": "@exprtlabs/hyper-sql",
+  "version": "0.1.0",
+  "description": "SQL-first, type-safe database layer for TypeScript checked at build time via TypeScript 7.1's content mapper (SQLite and Postgres).",
+  "keywords": ["sql", "typescript", "sqlite", "postgres", "postgresql", "type-safe", "content-mapper", "database", "hyper-sql"],
+  "author": "ExprtLabs",
+  "homepage": "https://runiccore.github.io/hyper-sql/",
+  "repository": { "type": "git", "url": "git+https://github.com/RunicCore/hyper-sql.git" },
+  "bugs": { "url": "https://github.com/RunicCore/hyper-sql/issues" },
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=24" },
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "native": "./src/index.ts", "types": "./dist/src/index.d.ts", "default": "./dist/src/index.js" }, "./check": { "native": "./src/check.ts", "types": "./dist/src/check.d.ts", "default": "./dist/src/check.js" }, "./register": "./bin/register.js" },
+  "files": ["bin", "src", "dist/src", "skills/hyper-sql", "examples"],
+  "bin": { "hyper-sql": "./bin/hyper-sql.js" },
+  "typescript": { "contentMapper": { "exec": ["node", "./bin/mapper.js"], "dynamicConfig": true } },
+  "scripts": { "prepack": "npm run build", "build": "tsc -p tsconfig.json", "test": "tsc -p tsconfig.json && node test/run.js", "examples": "npm run build && node scripts/examples.js", "problems": "npm run build && node scripts/problems.js", "gate": "scripts/stage-gate.sh", "site": "npm run build && vitepress build docs && node scripts/playground.js", "docs:dev": "vitepress dev docs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.6.0", "@sqlite.org/sqlite-wasm": "3.54.1-build1", "monaco-editor": "^0.58.0", "pg": "^8.23.1", "typescript": "7.1.0-beta", "typescript6": "npm:typescript@^6.0.3", "vitepress": "1.6.4" }
+}

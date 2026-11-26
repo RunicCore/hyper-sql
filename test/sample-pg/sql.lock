@@ -1,0 +1,304 @@
+{
+  "schemaHash": "a94d1e60c7960fcb",
+  "tables": {
+    "people": [
+      {
+        "name": "id",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "age",
+        "type": "int4",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "score",
+        "type": "float8",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "active",
+        "type": "bool",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "balance",
+        "type": "numeric",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "born",
+        "type": "date",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "seen",
+        "type": "timestamptz",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "prefs",
+        "type": "jsonb",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "extra",
+        "type": "jsonb",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "feeling",
+        "type": "mood",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "tags",
+        "type": "_text",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-person.sql": {
+      "hash": "47719e621c2bc394",
+      "params": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "age",
+          "type": "int4"
+        },
+        {
+          "name": "active",
+          "type": "bool"
+        },
+        {
+          "name": "born",
+          "type": "date"
+        }
+      ],
+      "columns": []
+    },
+    "src/count-people.sql": {
+      "hash": "844b4a4aba8bee65",
+      "columns": [
+        {
+          "name": "n",
+          "table": null,
+          "column": null,
+          "type": "int8"
+        }
+      ]
+    },
+    "src/find-people.sql": {
+      "hash": "daeda647a3d39db2",
+      "params": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "ids",
+          "type": "_int8"
+        },
+        {
+          "name": "limit",
+          "type": "int8"
+        }
+      ],
+      "forms": [
+        {
+          "flags": [
+            false
+          ],
+          "columns": [
+            {
+              "name": "id",
+              "table": "people",
+              "column": "id",
+              "type": "int8"
+            },
+            {
+              "name": "name",
+              "table": "people",
+              "column": "name",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "flags": [
+            true
+          ],
+          "columns": [
+            {
+              "name": "id",
+              "table": "people",
+              "column": "id",
+              "type": "int8"
+            },
+            {
+              "name": "name",
+              "table": "people",
+              "column": "name",
+              "type": "text"
+            },
+            {
+              "name": "age",
+              "table": "people",
+              "column": "age",
+              "type": "int4"
+            }
+          ]
+        }
+      ]
+    },
+    "src/person-by-id.sql": {
+      "hash": "8f74b6ab0f784883",
+      "params": [
+        {
+          "name": "id",
+          "type": "int8"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "people",
+          "column": "id",
+          "type": "int8"
+        },
+        {
+          "name": "name",
+          "table": "people",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "age",
+          "table": "people",
+          "column": "age",
+          "type": "int4"
+        },
+        {
+          "name": "score",
+          "table": "people",
+          "column": "score",
+          "type": "float8"
+        },
+        {
+          "name": "active",
+          "table": "people",
+          "column": "active",
+          "type": "bool"
+        },
+        {
+          "name": "balance",
+          "table": "people",
+          "column": "balance",
+          "type": "numeric"
+        },
+        {
+          "name": "born",
+          "table": "people",
+          "column": "born",
+          "type": "date"
+        },
+        {
+          "name": "seen",
+          "table": "people",
+          "column": "seen",
+          "type": "timestamptz"
+        },
+        {
+          "name": "feeling",
+          "table": "people",
+          "column": "feeling",
+          "type": "mood"
+        }
+      ]
+    },
+    "src/prefs-of.sql": {
+      "hash": "89e0bab544043cb2",
+      "params": [
+        {
+          "name": "id",
+          "type": "int8"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "people",
+          "column": "id",
+          "type": "int8"
+        },
+        {
+          "name": "prefs",
+          "table": "people",
+          "column": "prefs",
+          "type": "jsonb"
+        },
+        {
+          "name": "extra",
+          "table": "people",
+          "column": "extra",
+          "type": "jsonb"
+        }
+      ]
+    },
+    "src/set-prefs.sql": {
+      "hash": "97857271ea47984f",
+      "params": [
+        {
+          "name": "prefs",
+          "type": "jsonb"
+        },
+        {
+          "name": "extra",
+          "type": "jsonb"
+        },
+        {
+          "name": "id",
+          "type": "int8"
+        }
+      ],
+      "columns": []
+    }
+  },
+  "types": {
+    "_int8": {
+      "array": "int8"
+    },
+    "_text": {
+      "array": "text"
+    },
+    "mood": {
+      "enum": [
+        "sad",
+        "ok",
+        "happy"
+      ]
+    }
+  }
+}

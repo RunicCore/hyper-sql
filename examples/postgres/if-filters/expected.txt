@@ -1,0 +1,3 @@
+[{"number":"KX101","origin":"AMS","destination":"LIS","seats":180,"gate":"B4"},{"number":"KX102","origin":"LIS","destination":"AMS","seats":180,"gate":"B4"},{"number":"KX230","origin":"AMS","destination":"KEF","seats":96,"gate":null},{"number":"KX305","origin":"KEF","destination":"LIS","seats":120,"gate":"A1"}]
+[{"number":"KX230","origin":"AMS","destination":"KEF","seats":96,"gate":null}]
+[{"number":"KX101","origin":"AMS","destination":"LIS","seats":180,"gate":"B4"},{"number":"KX102","origin":"LIS","destination":"AMS","seats":180,"gate":"B4"}]

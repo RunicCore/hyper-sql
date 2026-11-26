@@ -1,0 +1,61 @@
+{
+  "schemaHash": "34a1b96448008658",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "discount_cents",
+        "type": "INTEGER",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/net-prices.sql": {
+      "hash": "f98dd1d28a0d1e82",
+      "columns": [
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "discount_cents",
+          "table": "books",
+          "column": "discount_cents",
+          "type": "INTEGER"
+        },
+        {
+          "name": "discount",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/seed.sql#addBook": {
+      "hash": "362e9bff3d5ae836",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

@@ -1,0 +1,198 @@
+{
+  "schemaHash": "48c27ddeda29ee7b",
+  "tables": {
+    "authors": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "book_cards": [
+      {
+        "name": "isbn",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "author",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "doubled",
+        "type": "int4",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ],
+    "books": [
+      {
+        "name": "isbn",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "author_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "priced": [
+      {
+        "name": "isbn",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "int4",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/card-by-isbn.sql": {
+      "hash": "60cdb46a0bc206f4",
+      "params": [
+        {
+          "name": "isbn",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "book_cards",
+          "column": "isbn",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "table": "book_cards",
+          "column": "title",
+          "type": "text"
+        }
+      ]
+    },
+    "src/cards.sql": {
+      "hash": "352695c70e6a5d07",
+      "params": [
+        {
+          "name": "pattern",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "book_cards",
+          "column": "isbn",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "table": "book_cards",
+          "column": "title",
+          "type": "text"
+        },
+        {
+          "name": "author",
+          "table": "book_cards",
+          "column": "author",
+          "type": "text"
+        },
+        {
+          "name": "doubled",
+          "table": "book_cards",
+          "column": "doubled",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/priced.sql": {
+      "hash": "d41f125ff7327a49",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "priced",
+          "column": "isbn",
+          "type": "text"
+        },
+        {
+          "name": "price_cents",
+          "table": "priced",
+          "column": "price_cents",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/seed.sql#addAuthor": {
+      "hash": "4ce94604bdb0a941",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addBook": {
+      "hash": "f3b7df0315c1fd5e",
+      "params": [
+        {
+          "name": "isbn",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "authorId",
+          "type": "int4"
+        },
+        {
+          "name": "priceCents",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

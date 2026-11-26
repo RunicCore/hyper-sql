@@ -1,0 +1,1 @@
+src/query.sql: HSQL4002: a statement is a SELECT, INSERT, UPDATE, DELETE or MERGE (Postgres), after any WITH list, not PRAGMA: run it on the raw database handle

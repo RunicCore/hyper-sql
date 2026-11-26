@@ -1,0 +1,97 @@
+{
+  "schemaHash": "6a8f04c9d6db1a99",
+  "tables": {
+    "flights": [
+      {
+        "name": "id",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price",
+        "type": "numeric",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "departs",
+        "type": "date",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/flights.sql#addFlight": {
+      "hash": "de1ee0555cb085c1",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "departs",
+          "type": "date"
+        }
+      ],
+      "columns": []
+    },
+    "src/flights.sql#flightByNumber": {
+      "hash": "6768f07ef4f1447a",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "flights",
+          "column": "id",
+          "type": "int8"
+        },
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "table": "flights",
+          "column": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "departs",
+          "table": "flights",
+          "column": "departs",
+          "type": "date"
+        }
+      ]
+    },
+    "src/flights.sql#countFlights": {
+      "hash": "b38c3009b8d48ee1",
+      "columns": [
+        {
+          "name": "n",
+          "table": null,
+          "column": null,
+          "type": "int8"
+        }
+      ]
+    }
+  }
+}

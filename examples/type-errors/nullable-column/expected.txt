@@ -1,0 +1,1 @@
+main.ts(7,11): error TS18047: 'book.meta' is possibly 'null'.

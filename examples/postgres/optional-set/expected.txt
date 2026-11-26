@@ -1,0 +1,6 @@
+1
+{"number":"KX101","destination":"LIS","gate":"B4","seats":180,"revision":1}
+1
+{"number":"KX101","destination":"LIS","gate":"B4","seats":150,"revision":2}
+1
+{"number":"KX101","destination":"OPO","gate":null,"seats":150,"revision":3}

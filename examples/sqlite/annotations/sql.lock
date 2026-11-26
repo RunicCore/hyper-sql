@@ -1,0 +1,94 @@
+{
+  "schemaHash": "4d2f89ff2f32175c",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "binding",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "stock",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/book-by-isbn.sql": {
+      "hash": "b37e7bd47f0e710a",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "binding",
+          "table": "books",
+          "column": "binding",
+          "type": "TEXT"
+        }
+      ]
+    },
+    "src/seed.sql#addBooks": {
+      "hash": "67cbe15615a25c15",
+      "columns": []
+    },
+    "src/seed.sql#boxBook": {
+      "hash": "e9e57d03f0d6ffde",
+      "columns": []
+    },
+    "src/shelf-values.sql": {
+      "hash": "b80098279fb919f8",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "binding",
+          "table": "books",
+          "column": "binding",
+          "type": "TEXT"
+        },
+        {
+          "name": "shelf_value",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

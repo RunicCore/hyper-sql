@@ -1,0 +1,68 @@
+{
+  "schemaHash": "74fa8d1d16f06865",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/seed.sql#addFlight": {
+      "hash": "7770de6b4dd61514",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/sorted-flights.sql": {
+      "hash": "f05f01cd2b95d162",
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "origin",
+          "table": "flights",
+          "column": "origin",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "table": "flights",
+          "column": "seats",
+          "type": "int4"
+        }
+      ]
+    }
+  }
+}

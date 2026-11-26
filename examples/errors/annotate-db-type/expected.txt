@@ -1,0 +1,1 @@
+src/query.sql: HSQL6006: column spot: the database type point has no TypeScript type here; add -- @col spot: <type>

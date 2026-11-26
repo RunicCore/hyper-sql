@@ -1,0 +1,7 @@
+{"id":1,"key":0,"value":"sea","type":"text"}
+{"id":1,"key":1,"value":"ferry","type":"text"}
+{"id":2,"key":0,"value":"fog","type":"text"}
+{"id":2,"key":1,"value":7,"type":"integer"}
+{"id":1,"value":"sea"}
+{"id":1,"value":"ferry"}
+{"id":2,"value":"fog"}

@@ -1,0 +1,1 @@
+schema.sql: HSQL3008: @type is on no column: write it on the line where the column starts

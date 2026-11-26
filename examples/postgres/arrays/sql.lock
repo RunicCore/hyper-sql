@@ -1,0 +1,90 @@
+{
+  "schemaHash": "6e506d5265bac206",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "stops",
+        "type": "_text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "legs",
+        "type": "_int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/legs-of.sql": {
+      "hash": "42dc9a5804aa898e",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "legs",
+          "table": "flights",
+          "column": "legs",
+          "type": "_int4"
+        }
+      ]
+    },
+    "src/seed.sql#addFlights": {
+      "hash": "3a607156262c230f",
+      "columns": []
+    },
+    "src/stops-named.sql": {
+      "hash": "8479f1bc2c83c756",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "stops",
+          "table": "flights",
+          "column": "stops",
+          "type": "_text"
+        }
+      ]
+    },
+    "src/stops-of.sql": {
+      "hash": "8479f1bc2c83c756",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "stops",
+          "table": "flights",
+          "column": "stops",
+          "type": "_text"
+        }
+      ]
+    }
+  },
+  "types": {
+    "_int4": {
+      "array": "int4"
+    },
+    "_text": {
+      "array": "text"
+    }
+  }
+}

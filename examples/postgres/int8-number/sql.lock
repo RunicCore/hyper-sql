@@ -1,0 +1,73 @@
+{
+  "schemaHash": "1a90fd1c6e13b9a2",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "distance_mm",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/count-flights.sql": {
+      "hash": "b38c3009b8d48ee1",
+      "columns": [
+        {
+          "name": "n",
+          "table": null,
+          "column": null,
+          "type": "int8"
+        }
+      ]
+    },
+    "src/flights-over.sql": {
+      "hash": "d3622242eb640a55",
+      "params": [
+        {
+          "name": "min",
+          "type": "int8"
+        }
+      ],
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "distance_mm",
+          "table": "flights",
+          "column": "distance_mm",
+          "type": "int8"
+        }
+      ]
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "1cc640af00e4dec4",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "distanceMm",
+          "type": "int8"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addFarFlight": {
+      "hash": "d8e3abafe4c8e8f8",
+      "columns": []
+    }
+  }
+}

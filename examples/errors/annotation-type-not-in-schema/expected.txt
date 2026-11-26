@@ -1,0 +1,1 @@
+schema.sql: HSQL3009: no column scratch.id in the schema: run hyper-sql pull, or write the annotation on a column that the lock has

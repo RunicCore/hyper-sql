@@ -1,0 +1,1 @@
+src/query.sql: HSQL3007: SQL before the first @name: start the statement with -- @name x

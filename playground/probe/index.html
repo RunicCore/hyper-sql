@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SQLite WASM column metadata probe</title>
+<pre id="out">running...</pre>
+<script type="module">
+import sqlite3InitModule from '/sqlite-wasm/index.mjs'
+import { probe } from './probe.mjs'
+const out = document.getElementById('out')
+try {
+  const lines = probe(await sqlite3InitModule())
+  out.textContent = lines.join('\n')
+  for (const line of lines) console.log(line)
+} catch (e) {
+  out.textContent = `PROBE RESULT: metadata=no version=unknown (${e})`
+  console.log(out.textContent)
+}
+</script>

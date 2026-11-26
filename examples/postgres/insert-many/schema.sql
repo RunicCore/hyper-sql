@@ -1,0 +1,5 @@
+CREATE TABLE items (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name text NOT NULL,
+  qty integer NOT NULL DEFAULT 0
+);

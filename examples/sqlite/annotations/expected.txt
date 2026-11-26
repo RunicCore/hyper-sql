@@ -1,0 +1,6 @@
+{"isbn":"978-0-00-000001-7","binding":"paperback","shelf_value":4350}
+{"isbn":"978-0-00-000003-1","binding":"hardcover","shelf_value":4400}
+before: {"isbn":"978-0-00-000001-7","title":"The Salt Road","binding":"paperback"}
+before: {"isbn":"978-0-00-000003-1","title":"Harbour Lights","binding":"hardcover"}
+after: {"isbn":"978-0-00-000001-7","title":"The Salt Road","binding":"paperback"}
+after: src/book-by-isbn.sql: column binding: expected one of paperback, hardcover, got text

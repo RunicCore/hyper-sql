@@ -1,0 +1,1 @@
+main.ts(6,42): error TS2561: Object literal may only specify known properties, but 'isbnn' does not exist in type 'BookByIsbnParams'. Did you mean to write 'isbn'?

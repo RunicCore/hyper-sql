@@ -1,0 +1,2 @@
+src/query.sql:1:33: HSQL8010: could not determine data type of parameter $1
+Postgres cannot settle the type of a parameter here: write the filter as a part, /*if :p*/ AND col = :p /*end*/, or cast the parameter, :p::type

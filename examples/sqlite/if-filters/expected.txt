@@ -1,0 +1,3 @@
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights","price_cents":2200,"author_id":1},{"isbn":"978-0-00-000002-4","title":"Night Ferries","price_cents":990,"author_id":null},{"isbn":"978-0-00-000001-7","title":"The Salt Road","price_cents":1450,"author_id":1}]
+[{"isbn":"978-0-00-000002-4","title":"Night Ferries","price_cents":990,"author_id":null}]
+[{"isbn":"978-0-00-000001-7","title":"The Salt Road","price_cents":1450,"author_id":1}]

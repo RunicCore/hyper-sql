@@ -1,0 +1,1 @@
+src/query.sql: HSQL3015: @one on a statement that changes data: the change is made before a second row shows, so use @many

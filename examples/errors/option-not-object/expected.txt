@@ -1,0 +1,1 @@
+tsconfig.json: HSQL9001: options must be an object: { "dialect": "sqlite" | "postgres", "schema": "db/schema.sql", "lock": "sql.lock" }

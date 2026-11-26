@@ -1,0 +1,1 @@
+src/query.sql: HSQL5004: * cannot list the columns of j: write the columns by name

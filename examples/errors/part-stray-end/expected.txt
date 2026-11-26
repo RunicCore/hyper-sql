@@ -1,0 +1,1 @@
+src/query.sql: HSQL7003: /*end*/ closes no part: remove it, or open the part with /*if :p*/

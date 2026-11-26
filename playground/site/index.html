@@ -1,0 +1,150 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hyper-sql playground</title>
+<style>
+  /* The colours of the docs site (docs/.vitepress/theme/style.css: the brand blue-violet), light, and dark when the system asks for it. Monaco follows in page.ts. */
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --bg-alt: #f6f6f7; --bg-soft: #ebebef; --border: #e2e2e3; --text: #3c3c43; --muted: #67676c;
+    --accent: #4338ca; --accent-strong: #4f46e5; --accent-soft: rgba(79, 70, 229, 0.12);
+    --danger: #b91c1c; --ok: #15803d; --shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1b1f; --bg-alt: #161618; --bg-soft: #2a2a30; --border: #32363f; --text: #dfdfd6; --muted: #98989f;
+      --accent: #a5b4fc; --accent-strong: #6366f1; --accent-soft: rgba(129, 140, 248, 0.16);
+      --danger: #f87171; --ok: #4ade80; --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+  }
+  [hidden] { display: none !important }
+  html, body { height: 100%; margin: 0 }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif }
+  a { color: var(--accent); text-decoration: none }
+  a:hover { text-decoration: underline }
+  button, input { font: inherit; color: inherit }
+  :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px }
+
+  button.btn, #prev, #next, #picker, #dialect button, #help-open { border: 1px solid var(--border); border-radius: 8px; background: var(--bg-alt); cursor: pointer }
+  button.btn, #picker, #dialect button { padding: .35em .9em }
+  button.btn:hover, #prev:hover, #next:hover, #picker:hover, #dialect button:hover, #help-open:hover { background: var(--bg-soft) }
+  button.btn.primary { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; font-weight: 600 }
+  button.btn.primary:hover { filter: brightness(1.1) }
+  button:disabled { opacity: .4; cursor: default }
+
+  header { flex: none; display: flex; flex-wrap: wrap; gap: .6em 1em; align-items: center; padding: .55em 1em; border-bottom: 1px solid var(--border); background: var(--bg) }
+  #brand { font-weight: 700; color: var(--text) }
+  #brand:hover { color: var(--accent); text-decoration: none }
+  #pick { display: flex; align-items: center; gap: .3em }
+  #prev, #next { width: 2.1em; height: 2.1em; padding: 0 }
+  #picker { max-width: min(22em, 28vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; border-color: var(--accent); background: var(--accent-soft); color: var(--accent) }
+  #picker::after { content: '▾'; margin-left: .6em; font-weight: 400 }
+  #dialect { display: flex }
+  #dialect button { border-radius: 0 }
+  #dialect button:first-child { border-radius: 8px 0 0 8px }
+  #dialect button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px }
+  #dialect button[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 600; position: relative }
+  #tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .6em }
+  #chip { padding: .15em .8em; border-radius: 99px; background: var(--bg-soft); color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap }
+  #chip[data-kind="ok"] { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok) }
+  #chip[data-kind="bad"] { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger) }
+  #help-open { width: 2.1em; height: 2.1em; padding: 0; border-radius: 99px; font-weight: 700 }
+
+  /* The picker panel and the help are popovers: the browser closes them on a click outside or Escape. */
+  [popover] { margin: 0; inset: auto; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); box-shadow: var(--shadow) }
+  #picker-panel { width: min(46em, calc(100vw - 2em)); max-height: min(34em, calc(100vh - 6em)); overflow: hidden }
+  #picker-panel:popover-open { display: flex; flex-direction: column }
+  #picker-search { margin: .6em; padding: .5em .8em; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-alt) }
+  #picker-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 .4em .5em }
+  #picker-list[data-empty="true"]::after { content: 'No example matches.'; display: block; padding: 1em .8em; color: var(--muted) }
+  #picker-list .heading { margin: .7em .6em .2em; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+  #picker-list .row { display: flex; align-items: baseline; gap: .7em; padding: .3em .6em; border-radius: 8px; cursor: pointer; white-space: nowrap }
+  #picker-list .title { flex: none; font-weight: 600 }
+  #picker-list .row:hover { background: var(--bg-alt) }
+  #picker-list .row[aria-selected="true"] { background: var(--accent-soft) }
+  #picker-list .row.open .title::before { content: '● '; color: var(--accent) }
+  #picker-list .summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12.5px }
+  #help { top: 3.6em; right: 1em; width: min(46em, calc(100vw - 2em)); max-height: calc(100vh - 6em); overflow-y: auto; padding: .4em 1.2em; line-height: 1.5 }
+  #help h2 { margin: .6em 0; font-size: 1.1em }
+  #help p, #help ol { margin: .6em 0 }
+  .mark-bad { color: var(--danger) } .mark-pull { color: var(--accent) } .mark-ran { color: var(--ok) }
+
+  #line { flex: none; display: flex; gap: 1em; align-items: baseline; padding: .4em 1em; border-bottom: 1px solid var(--border); background: var(--bg-alt); font-size: 13px }
+  #summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  #folder, #note { flex: none; color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace }
+  #status { padding: .3em 1em; color: var(--danger) }
+  #status:empty { display: none }
+
+  #work { flex: 1; min-height: 0; display: flex }
+  #files { flex: none; width: 15em; overflow-y: auto; padding: .3em 0; border-right: 1px solid var(--border); background: var(--bg-alt); font-size: 13px }
+  #files h3 { margin: .6em .8em .2em; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted) }
+  #files div { padding: .15em .8em; color: var(--muted) }
+  #files button { display: block; width: 100%; padding: .2em .8em; border: 0; background: none; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #files button.nested { padding-left: 2em }
+  #files button:hover { background: var(--bg-soft) }
+  #files button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
+  #files button.generated { font-style: italic; color: var(--muted) }
+  #files button[data-errors]::after { content: ' ● ' attr(data-errors); color: var(--danger); font-style: normal; font-weight: 600 }
+  #files button[data-state]::before { display: inline-block; width: 1.2em; font-style: normal }
+  #files button[data-state="pulled"]::before { content: '↻'; color: var(--accent) }
+  #files button[data-state="ran"]::before { content: '▶'; color: var(--ok) }
+  #files button[data-state="failed"]::before { content: '✗'; color: var(--danger) }
+  #editor { flex: 1; min-width: 0 }
+
+  #bottom { flex: none; height: 12em; display: flex; flex-direction: column; border-top: 1px solid var(--border) }
+  #tabs { flex: none; display: flex; gap: .2em; padding: 0 .6em; background: var(--bg-alt); border-bottom: 1px solid var(--border) }
+  #tabs button { padding: .4em .9em; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-weight: 600; cursor: pointer }
+  #tabs button:hover { color: var(--text) }
+  #tabs button[aria-pressed="true"] { border-bottom-color: var(--accent-strong); color: var(--accent) }
+  #bottom pre { flex: 1; margin: 0; padding: .5em 1em; overflow: auto; background: var(--bg); font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap }
+  #output:empty::before { content: 'Click Run to execute program() and see its output.'; color: var(--muted) }
+</style>
+<header>
+  <a id="brand" href="../">hyper-sql playground</a>
+  <div id="pick">
+    <button id="prev" type="button" aria-label="Previous example" title="Previous example">‹</button>
+    <button id="picker" type="button" popovertarget="picker-panel" aria-haspopup="listbox" title="Choose an example"></button>
+    <button id="next" type="button" aria-label="Next example" title="Next example">›</button>
+    <div id="picker-panel" popover>
+      <input id="picker-search" type="text" placeholder="Search the examples" aria-label="Search the examples" aria-controls="picker-list" autocomplete="off" spellcheck="false">
+      <div id="picker-list" role="listbox"></div>
+    </div>
+  </div>
+  <div id="dialect" role="group" aria-label="Dialect"></div>
+  <div id="tools">
+    <span id="chip" data-kind="busy" role="status">Loading…</span>
+    <button id="pull" class="btn" type="button">Pull</button>
+    <button id="run" class="btn primary" type="button">Run</button>
+    <button id="help-open" type="button" popovertarget="help" aria-label="How this page works" title="How this page works">?</button>
+    <a href="../">Docs</a>
+  </div>
+</header>
+<div id="help" popover>
+  <h2>How the playground works</h2>
+  <p>Each preset is a real project from hyper-sql's <code>examples/</code> folder. Everything runs locally in your browser tab—nothing is sent to a server. Editable project files (<code>schema.sql</code>, <code>src/*.sql</code>, and <code>main.ts</code>) appear at the top of the file list, followed by <code>tsconfig.json</code>, <code>sql.lock</code>, and <code>expected.txt</code>.</p>
+  <ol>
+    <li><b>Pull</b> loads <code>schema.sql</code> into an in-browser database (SQLite WASM or Postgres via PGlite), inspects every query's columns and parameters, and updates <code>sql.lock</code>—just like <code>hyper-sql pull</code> locally. Editing any <code>.sql</code> file triggers an automatic pull after 400 ms.</li>
+    <li><b>Check</b> compiles each <code>.sql</code> file and <code>sql.lock</code> into a read-only <code>.sql.gen.ts</code> module under Generated, then type-checks <code>main.ts</code> against them. SQL errors are underlined in your queries, TypeScript errors in <code>main.ts</code>, and both appear in the <b>Problems</b> tab.</li>
+    <li><b>Run</b> executes <code>program()</code> in <code>main.ts</code> against the in-browser database and prints the result under <b>Output</b>. An unmodified example matches its <code>expected.txt</code>.</li>
+  </ol>
+  <p>In the file list, <span class="mark-bad">● N</span> shows the error count for that file, <span class="mark-pull">↻</span> marks the lock updated by Pull, and <span class="mark-ran">▶</span> or <span class="mark-bad">✗</span> shows the status of <code>main.ts</code> after Run.</p>
+  <p>Because TypeScript 7 has no browser build yet, the playground checks with TypeScript 6; locally, TypeScript 7.1 runs the same mapper natively. To see lock-file checking in action, pick <i>Outdated sql.lock</i> under <i>Errors: project setup</i> and click <b>Pull</b>.</p>
+</div>
+<div id="line"><span id="summary"></span><span id="folder"></span><span id="note"></span></div>
+<div id="status"></div>
+<div id="work">
+  <nav id="files"></nav>
+  <div id="editor"></div>
+</div>
+<div id="bottom">
+  <div id="tabs" role="group" aria-label="Bottom panel">
+    <button id="tab-problems" type="button" aria-pressed="true">Problems</button>
+    <button id="tab-output" type="button" aria-pressed="false">Output</button>
+  </div>
+  <pre id="panel"></pre>
+  <pre id="output" hidden></pre>
+</div>
+<!-- The page of the playground (T-97, T-98, T-99, T-105): playground/src/page.ts, as tsc emits it into app/. Monaco's AMD loader is a classic script; every URL is relative, so a Pages sub-path works. -->
+<script src="monaco/vs/loader.js"></script>
+<script type="module" src="app/playground/src/page.js"></script>

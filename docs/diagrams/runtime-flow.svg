@@ -1,0 +1,54 @@
+<svg class="hs-svg-rt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 184" role="img" aria-labelledby="rt-title rt-desc">
+  <title id="rt-title">What happens at runtime on each query call</title>
+  <desc id="rt-desc">A typed call uses pre-numbered SQL (or a cached dynamic form), executes via your own database driver in array mode with prepared-statement caching on SQLite, validates each positional cell against sql.lock, and returns typed Row objects or throws SqlDecodeError.</desc>
+  <defs>
+    <marker id="hs-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--vp-c-brand-1, #4338ca)"/>
+    </marker>
+  </defs>
+
+  <style>
+    .hs-svg-rt .card   { fill: var(--vp-c-bg-soft, #f6f6f7); stroke: var(--vp-c-divider, #d4d4d8); stroke-width: 1.2; }
+    .hs-svg-rt .t-head { font: 700 13px system-ui, -apple-system, sans-serif; fill: var(--vp-c-text-1, #1e1e24); }
+    .hs-svg-rt .t-sub  { font: 500 11.5px system-ui, -apple-system, sans-serif; fill: var(--vp-c-text-2, #52525b); }
+    .hs-svg-rt .t-mono { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--vp-c-brand-1, #4338ca); }
+  </style>
+
+  <!-- Box 1 -->
+  <rect class="card" x="14" y="24" width="194" height="136" rx="12"/>
+  <text class="t-head" x="111" y="54" text-anchor="middle">1. Pre-numbered SQL</text>
+  <text class="t-mono" x="111" y="80" text-anchor="middle">?1, ?2  /  $1, $2</text>
+  <text class="t-sub" x="111" y="106" text-anchor="middle">Static SQL string, or</text>
+  <text class="t-sub" x="111" y="123" text-anchor="middle">cached dynamic Form</text>
+  <text class="t-sub" x="111" y="144" text-anchor="middle" style="fill: var(--hs-ok, #059669); font-weight: 600;">Zero AST / builder</text>
+
+  <line x1="208" y1="92" x2="238" y2="92" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-r)"/>
+
+  <!-- Box 2 -->
+  <rect class="card" x="242" y="24" width="204" height="136" rx="12"/>
+  <text class="t-head" x="344" y="54" text-anchor="middle">2. Your Driver</text>
+  <text class="t-mono" x="344" y="80" text-anchor="middle">node:sqlite  /  pg</text>
+  <text class="t-sub" x="344" y="106" text-anchor="middle">Cached prepared stmt</text>
+  <text class="t-sub" x="344" y="123" text-anchor="middle">(SQLite) · array row mode</text>
+  <text class="t-sub" x="344" y="144" text-anchor="middle" style="fill: var(--vp-c-brand-1, #4338ca); font-weight: 600;">No bundled driver</text>
+
+  <line x1="446" y1="92" x2="476" y2="92" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-r)"/>
+
+  <!-- Box 3 -->
+  <rect class="card" x="480" y="24" width="204" height="136" rx="12"/>
+  <text class="t-head" x="582" y="54" text-anchor="middle">3. Positional Checks</text>
+  <text class="t-mono" x="582" y="80" text-anchor="middle">r[0], r[1], r[2]</text>
+  <text class="t-sub" x="582" y="106" text-anchor="middle">Type + safe-int + JSON</text>
+  <text class="t-sub" x="582" y="123" text-anchor="middle">guards per column</text>
+  <text class="t-sub" x="582" y="144" text-anchor="middle" style="fill: var(--hs-warn, #b45309); font-weight: 600;">SqlDecodeError on drift</text>
+
+  <line x1="684" y1="92" x2="714" y2="92" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-r)"/>
+
+  <!-- Box 4 -->
+  <rect class="card" x="718" y="24" width="188" height="136" rx="12"/>
+  <text class="t-head" x="812" y="54" text-anchor="middle">4. Typed Result</text>
+  <text class="t-mono" x="812" y="80" text-anchor="middle">Row / Row[]</text>
+  <text class="t-sub" x="812" y="106" text-anchor="middle">Fixed-shape object</text>
+  <text class="t-sub" x="812" y="123" text-anchor="middle">literals (V8 &amp; native)</text>
+  <text class="t-sub" x="812" y="144" text-anchor="middle" style="fill: var(--hs-ok, #059669); font-weight: 600;">100% type-proven</text>
+</svg>

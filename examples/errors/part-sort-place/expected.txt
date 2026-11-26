@@ -1,0 +1,1 @@
+src/query.sql: HSQL7026: /*sort :s …*/ stands outside an ORDER BY: write ORDER BY /*sort :p a = x | b = y*/ x /*end*/

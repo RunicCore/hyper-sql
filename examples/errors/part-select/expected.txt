@@ -1,0 +1,1 @@
+src/query.sql: HSQL7005: /*if :n*/ is around a select item: use a flag, /*on :f*/ … /*end*/, or write two named statements

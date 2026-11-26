@@ -1,0 +1,1 @@
+src/query.sql: HSQL7009: /*if :n*/ must be one whole AND term: start the part with AND

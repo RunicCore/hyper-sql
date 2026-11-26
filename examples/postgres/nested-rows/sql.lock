@@ -1,0 +1,244 @@
+{
+  "schemaHash": "269105fe3e6daa23",
+  "tables": {
+    "posts": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "user_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "views",
+        "type": "int8",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price",
+        "type": "numeric",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "posted_at",
+        "type": "timestamptz",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ],
+    "users": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/maybe-posts-of.sql": {
+      "hash": "7a9068b00cac10e5",
+      "params": [
+        {
+          "name": "userId",
+          "type": "int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    },
+    "src/posts-of.sql": {
+      "hash": "98428555e82413de",
+      "params": [
+        {
+          "name": "userId",
+          "type": "int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    },
+    "src/prices-of.sql": {
+      "hash": "7d6ccfdb1df02813",
+      "params": [
+        {
+          "name": "userId",
+          "type": "int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "prices",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    },
+    "src/rollup-posts-of.sql": {
+      "hash": "2515df7814fec283",
+      "params": [
+        {
+          "name": "userId",
+          "type": "int4"
+        }
+      ],
+      "columns": [
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    },
+    "src/seed.sql#addUser": {
+      "hash": "7daa4738fe6e0e5d",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addPost": {
+      "hash": "92c6dd0b927f305b",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "userId",
+          "type": "int4"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "views",
+          "type": "int8"
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "postedAt",
+          "type": "timestamptz"
+        }
+      ],
+      "columns": []
+    },
+    "src/seed.sql#addHugePost": {
+      "hash": "6ed48df6ad14ca38",
+      "columns": []
+    },
+    "src/users-posts-or-empty.sql": {
+      "hash": "d181a0428bbfd255",
+      "columns": [
+        {
+          "name": "id",
+          "table": "users",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "name",
+          "table": "users",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    },
+    "src/users-posts-or-null.sql": {
+      "hash": "5ecfd9076ea059b2",
+      "columns": [
+        {
+          "name": "id",
+          "table": "users",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "name",
+          "table": "users",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    },
+    "src/users-with-posts.sql": {
+      "hash": "591550b84c952f29",
+      "columns": [
+        {
+          "name": "id",
+          "table": "users",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "name",
+          "table": "users",
+          "column": "name",
+          "type": "text"
+        },
+        {
+          "name": "posts",
+          "table": null,
+          "column": null,
+          "type": "json"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schemaHash": "b6721cde269aed80",
+  "tables": {
+    "items": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/add-names.sql": {
+      "hash": "9cc726179a88b661",
+      "columns": [
+        {
+          "name": "id",
+          "table": "items",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/add-pair.sql": {
+      "hash": "37d34b4a96c18732",
+      "columns": [
+        {
+          "name": "id",
+          "table": "items",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/stock.sql": {
+      "hash": "39be343ecd236b26",
+      "columns": [
+        {
+          "name": "name",
+          "table": "items",
+          "column": "name",
+          "type": "TEXT"
+        },
+        {
+          "name": "qty",
+          "table": "items",
+          "column": "qty",
+          "type": "INTEGER"
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

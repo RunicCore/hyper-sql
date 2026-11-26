@@ -1,0 +1,69 @@
+{
+  "schemaHash": "96bc2c182ec5b80b",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "blurb",
+        "type": "TEXT",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "stock",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/add-book.sql": {
+      "hash": "5035892be49d77fb",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "price_cents",
+          "table": "books",
+          "column": "price_cents",
+          "type": "INTEGER"
+        },
+        {
+          "name": "stock",
+          "table": "books",
+          "column": "stock",
+          "type": "INTEGER"
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

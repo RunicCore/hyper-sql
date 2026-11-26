@@ -1,0 +1,77 @@
+{
+  "schemaHash": "9963257fcddff58b",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "in_print",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "signed",
+        "type": "INTEGER",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/books-in-print.sql": {
+      "hash": "d9764ec97e1acfcf",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "in_print",
+          "table": "books",
+          "column": "in_print",
+          "type": "INTEGER"
+        },
+        {
+          "name": "signed",
+          "table": "books",
+          "column": "signed",
+          "type": "INTEGER"
+        },
+        {
+          "name": "cheap",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/seed.sql#addBook": {
+      "hash": "1951ce3bd0589bf1",
+      "columns": []
+    },
+    "src/set-in-print.sql": {
+      "hash": "4c1a61e330673a91",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

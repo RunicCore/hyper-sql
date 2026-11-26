@@ -1,0 +1,84 @@
+{
+  "schemaHash": "a0983d648ed19917",
+  "tables": {
+    "bookings": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "flight",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "passenger",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/bookings.sql#addFlight": {
+      "hash": "b1062f1e3be8bbf1",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/bookings.sql#addBooking": {
+      "hash": "9bf08a3c49f96613",
+      "params": [
+        {
+          "name": "id",
+          "type": "int4"
+        },
+        {
+          "name": "flight",
+          "type": "text"
+        },
+        {
+          "name": "passenger",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/bookings.sql#countBookings": {
+      "hash": "e033a9b5aeac7270",
+      "columns": [
+        {
+          "name": "n",
+          "table": null,
+          "column": null,
+          "type": "int4"
+        }
+      ]
+    }
+  }
+}

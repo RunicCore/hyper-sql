@@ -1,0 +1,137 @@
+{
+  "schemaHash": "d51c4024e2502a3e",
+  "tables": {
+    "incoming": [
+      {
+        "name": "sku",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "label",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ],
+    "stock": [
+      {
+        "name": "sku",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "qty",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/list-stock.sql": {
+      "hash": "6635a5647bb02aaa",
+      "columns": [
+        {
+          "name": "sku",
+          "table": "stock",
+          "column": "sku",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "table": "stock",
+          "column": "qty",
+          "type": "int4"
+        },
+        {
+          "name": "note",
+          "table": "stock",
+          "column": "note",
+          "type": "text"
+        }
+      ]
+    },
+    "src/stage.sql": {
+      "hash": "8eb195f8cba73bc3",
+      "params": [
+        {
+          "name": "sku",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "int4"
+        },
+        {
+          "name": "label",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    },
+    "src/sync-stock.sql": {
+      "hash": "9fd5129618f636d4",
+      "columns": [
+        {
+          "name": "action",
+          "table": null,
+          "column": null,
+          "type": "text"
+        },
+        {
+          "name": "sku",
+          "table": "stock",
+          "column": "sku",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "table": "stock",
+          "column": "qty",
+          "type": "int4"
+        },
+        {
+          "name": "note",
+          "table": "stock",
+          "column": "note",
+          "type": "text"
+        },
+        {
+          "name": "incoming_qty",
+          "table": "incoming",
+          "column": "qty",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/upsert-stock.sql": {
+      "hash": "82ef3ef6da498d17",
+      "params": [
+        {
+          "name": "sku",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

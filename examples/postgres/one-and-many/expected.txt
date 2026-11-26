@@ -1,0 +1,4 @@
+{"code":"AMS","city":"Amsterdam"}
+undefined
+[{"number":"KX101","destination":"LIS","seats":180},{"number":"KX230","destination":"KEF","seats":96}]
+[]

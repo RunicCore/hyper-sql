@@ -1,0 +1,2 @@
+[{"seat":"3A","cabin":"premium","upgrade_to":"business"},{"seat":"3B","cabin":"premium","upgrade_to":null}]
+src/seats-in.sql: column upgrade_to: expected one of economy, premium, business, got text

@@ -1,0 +1,1 @@
+src/query.sql: HSQL7021: /*if :min*/ is in a MERGE, which takes no optional part: write the MERGE without it, or one named MERGE statement for each form

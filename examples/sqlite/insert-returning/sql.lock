@@ -1,0 +1,57 @@
+{
+  "schemaHash": "da44be73e1a4a926",
+  "tables": {
+    "books": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "stock",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/add-book.sql": {
+      "hash": "5932e84b125e73e4",
+      "columns": [
+        {
+          "name": "id",
+          "table": "books",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "stock",
+          "table": "books",
+          "column": "stock",
+          "type": "INTEGER"
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

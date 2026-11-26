@@ -1,0 +1,106 @@
+{
+  "schemaHash": "df69d5eee70da0a7",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/books-between.sql": {
+      "hash": "00d3539be7807abb",
+      "columns": [
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "price_cents",
+          "table": "books",
+          "column": "price_cents",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/find-book.sql": {
+      "hash": "bf31dfab81183539",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        }
+      ]
+    },
+    "src/price-counts.sql": {
+      "hash": "5d5f17c8ebaf1d2f",
+      "columns": [
+        {
+          "name": "price_cents",
+          "table": "books",
+          "column": "price_cents",
+          "type": "INTEGER"
+        },
+        {
+          "name": "n",
+          "table": null,
+          "column": null,
+          "type": null
+        }
+      ]
+    },
+    "src/search-books.sql": {
+      "hash": "b3d74f59987ad10f",
+      "columns": [
+        {
+          "name": "isbn",
+          "table": "books",
+          "column": "isbn",
+          "type": "TEXT"
+        },
+        {
+          "name": "title",
+          "table": "books",
+          "column": "title",
+          "type": "TEXT"
+        },
+        {
+          "name": "price_cents",
+          "table": "books",
+          "column": "price_cents",
+          "type": "INTEGER"
+        }
+      ]
+    },
+    "src/seed.sql#addBook": {
+      "hash": "5f915d7ac93725ed",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

@@ -1,0 +1,4 @@
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights","price_cents":2200},{"isbn":"978-0-00-000002-4","title":"Night Ferries","price_cents":990}]
+[{"isbn":"978-0-00-000004-8","title":"The Glass Orchard","price_cents":1800},{"isbn":"978-0-00-000001-7","title":"The Salt Road","price_cents":1450}]
+[{"isbn":"978-0-00-000001-7","title":"The Salt Road","price_cents":1450,"author":"Mara Lind"}]
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights","price_cents":2200,"author":"Tomas Reyes"},{"isbn":"978-0-00-000004-8","title":"The Glass Orchard","price_cents":1800,"author":"Mara Lind"}]

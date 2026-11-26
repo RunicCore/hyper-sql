@@ -1,0 +1,4 @@
+{"id":1,"name":"Mara Lind"}
+undefined
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights"},{"isbn":"978-0-00-000001-7","title":"The Salt Road"}]
+[]

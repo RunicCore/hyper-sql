@@ -1,0 +1,159 @@
+{
+  "schemaHash": "69f00b1858da83cc",
+  "tables": {
+    "authors": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "stock",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "author_id",
+        "type": "INTEGER",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/list-books.sql": {
+      "hash": "738ecef9d50e8b15",
+      "forms": [
+        {
+          "flags": [
+            false,
+            false
+          ],
+          "columns": [
+            {
+              "name": "isbn",
+              "table": "books",
+              "column": "isbn",
+              "type": "TEXT"
+            },
+            {
+              "name": "title",
+              "table": "books",
+              "column": "title",
+              "type": "TEXT"
+            }
+          ]
+        },
+        {
+          "flags": [
+            false,
+            true
+          ],
+          "columns": [
+            {
+              "name": "isbn",
+              "table": "books",
+              "column": "isbn",
+              "type": "TEXT"
+            },
+            {
+              "name": "title",
+              "table": "books",
+              "column": "title",
+              "type": "TEXT"
+            }
+          ]
+        },
+        {
+          "flags": [
+            true,
+            false
+          ],
+          "columns": [
+            {
+              "name": "isbn",
+              "table": "books",
+              "column": "isbn",
+              "type": "TEXT"
+            },
+            {
+              "name": "title",
+              "table": "books",
+              "column": "title",
+              "type": "TEXT"
+            },
+            {
+              "name": "author",
+              "table": "authors",
+              "column": "name",
+              "type": "TEXT"
+            }
+          ]
+        },
+        {
+          "flags": [
+            true,
+            true
+          ],
+          "columns": [
+            {
+              "name": "isbn",
+              "table": "books",
+              "column": "isbn",
+              "type": "TEXT"
+            },
+            {
+              "name": "title",
+              "table": "books",
+              "column": "title",
+              "type": "TEXT"
+            },
+            {
+              "name": "author",
+              "table": "authors",
+              "column": "name",
+              "type": "TEXT"
+            }
+          ]
+        }
+      ]
+    },
+    "src/seed.sql#addAuthor": {
+      "hash": "4ce94604bdb0a941",
+      "columns": []
+    },
+    "src/seed.sql#addBook": {
+      "hash": "b25a4301ae20aea4",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

@@ -1,0 +1,6 @@
+1
+{"isbn":"978-0-00-000001-7","title":"The Salt Road","blurb":"A river novel","price_cents":1450,"revision":1}
+1
+{"isbn":"978-0-00-000001-7","title":"The Salt Road","blurb":"A river novel","price_cents":1650,"revision":2}
+1
+{"isbn":"978-0-00-000001-7","title":"The Salt Road (2nd ed.)","blurb":null,"price_cents":1650,"revision":3}

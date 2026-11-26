@@ -1,0 +1,1 @@
+src/query.sql: HSQL7004: /*if :max*/ has no /*end*/: add /*end*/ after the last token of the part

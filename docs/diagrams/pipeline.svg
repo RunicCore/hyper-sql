@@ -1,0 +1,109 @@
+<svg class="hs-svg-pipeline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 278" role="img" aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">How hyper-sql works: Pull, Build, and Run</title>
+  <desc id="pipeline-desc">Three-stage pipeline: hyper-sql pull inspects schema.sql and queries against a scratch database to write sql.lock; tsc runs the content mapper offline using .sql files and sql.lock to produce typed modules; your app executes cached prepared statements with runtime row validation.</desc>
+  <defs>
+    <marker id="hs-arr-brand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--vp-c-brand-1, #4338ca)"/>
+    </marker>
+    <marker id="hs-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--vp-c-text-3, #8e8e93)"/>
+    </marker>
+  </defs>
+
+  <style>
+    .hs-svg-pipeline .t-head { font: 700 15px system-ui, -apple-system, sans-serif; fill: var(--vp-c-text-1, #1e1e24); }
+    .hs-svg-pipeline .t-sub  { font: 500 12.5px system-ui, -apple-system, sans-serif; fill: var(--vp-c-text-2, #52525b); }
+    .hs-svg-pipeline .t-mono { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--vp-c-text-1, #1e1e24); }
+    .hs-svg-pipeline .t-pill { font: 600 11px system-ui, -apple-system, sans-serif; }
+    .hs-svg-pipeline .t-step { font: 700 11px system-ui, -apple-system, sans-serif; fill: #ffffff; }
+    .hs-svg-pipeline .card   { fill: var(--vp-c-bg-soft, #f6f6f7); stroke: var(--vp-c-divider, #d4d4d8); stroke-width: 1.2; }
+    .hs-svg-pipeline .inner  { fill: var(--vp-c-bg, #ffffff); stroke: var(--vp-c-divider, #e2e2e3); stroke-width: 1; }
+  </style>
+
+  <!-- Stage 1: Pull -->
+  <rect class="card" x="14" y="16" width="276" height="244" rx="14"/>
+  <circle cx="40" cy="44" r="12" fill="var(--vp-c-brand-1, #4338ca)"/>
+  <text class="t-step" x="40" y="48" text-anchor="middle">1</text>
+  <text class="t-head" x="60" y="49">Pull</text>
+  <text class="t-mono" x="98" y="49" fill="var(--vp-c-brand-1, #4338ca)">hyper-sql pull</text>
+
+  <rect class="inner" x="30" y="70" width="114" height="34" rx="8"/>
+  <text class="t-mono" x="87" y="91" text-anchor="middle">schema.sql</text>
+
+  <rect class="inner" x="160" y="70" width="114" height="34" rx="8"/>
+  <text class="t-mono" x="217" y="91" text-anchor="middle">src/*.sql</text>
+
+  <line x1="87" y1="104" x2="122" y2="124" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+  <line x1="217" y1="104" x2="182" y2="124" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+
+  <rect x="30" y="128" width="244" height="44" rx="9" fill="var(--hs-ok-soft, rgba(16, 185, 129, 0.12))" stroke="var(--hs-ok, #059669)" stroke-width="1.2"/>
+  <text class="t-sub" x="152" y="147" text-anchor="middle" style="fill: var(--hs-ok, #059669); font-weight: 600;">Scratch SQLite or Postgres</text>
+  <text class="t-sub" x="152" y="163" text-anchor="middle" style="font-size: 11.5px;">Prepares queries without running them</text>
+
+  <line x1="152" y1="172" x2="152" y2="190" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+
+  <rect x="70" y="194" width="164" height="32" rx="8" fill="var(--vp-c-brand-soft, rgba(79, 70, 229, 0.12))" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="1.2"/>
+  <text class="t-mono" x="152" y="214" text-anchor="middle" style="fill: var(--vp-c-brand-1, #4338ca);">sql.lock (committed)</text>
+
+  <text class="t-pill" x="152" y="246" text-anchor="middle" fill="var(--hs-ok, #059669)">Only step that touches a database</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="290" y1="138" x2="318" y2="138" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-brand)"/>
+
+  <!-- Stage 2: Build -->
+  <rect class="card" x="322" y="16" width="276" height="244" rx="14"/>
+  <circle cx="348" cy="44" r="12" fill="var(--vp-c-brand-1, #4338ca)"/>
+  <text class="t-step" x="348" y="48" text-anchor="middle">2</text>
+  <text class="t-head" x="368" y="49">Build</text>
+  <text class="t-mono" x="415" y="49" fill="var(--vp-c-brand-1, #4338ca)">tsc</text>
+
+  <rect class="inner" x="338" y="70" width="114" height="34" rx="8"/>
+  <text class="t-mono" x="395" y="91" text-anchor="middle">src/*.sql</text>
+
+  <rect class="inner" x="468" y="70" width="114" height="34" rx="8"/>
+  <text class="t-mono" x="525" y="91" text-anchor="middle">sql.lock</text>
+
+  <line x1="395" y1="104" x2="430" y2="124" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+  <line x1="525" y1="104" x2="490" y2="124" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+
+  <rect x="338" y="128" width="244" height="44" rx="9" fill="var(--vp-c-brand-soft, rgba(79, 70, 229, 0.12))" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="1.2"/>
+  <text class="t-sub" x="460" y="147" text-anchor="middle" style="fill: var(--vp-c-brand-1, #4338ca); font-weight: 600;">TS 7.1 Content Mapper</text>
+  <text class="t-sub" x="460" y="163" text-anchor="middle" style="font-size: 11.5px;">Checks SQL + emits flat TS types</text>
+
+  <line x1="460" y1="172" x2="460" y2="190" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+
+  <rect class="inner" x="346" y="194" width="228" height="32" rx="8"/>
+  <text class="t-mono" x="460" y="214" text-anchor="middle">Typed .sql modules</text>
+
+  <text class="t-pill" x="460" y="246" text-anchor="middle" fill="var(--vp-c-brand-1, #4338ca)">Offline · fast tsc · CI-ready</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="598" y1="138" x2="626" y2="138" stroke="var(--vp-c-brand-1, #4338ca)" stroke-width="2" marker-end="url(#hs-arr-brand)"/>
+
+  <!-- Stage 3: Run -->
+  <rect class="card" x="630" y="16" width="276" height="244" rx="14"/>
+  <circle cx="656" cy="44" r="12" fill="var(--vp-c-brand-1, #4338ca)"/>
+  <text class="t-step" x="656" y="48" text-anchor="middle">3</text>
+  <text class="t-head" x="676" y="49">Run</text>
+  <text class="t-mono" x="716" y="49" fill="var(--vp-c-brand-1, #4338ca)">Node / HyperTS</text>
+
+  <rect class="inner" x="646" y="70" width="114" height="34" rx="8"/>
+  <text class="t-mono" x="703" y="91" text-anchor="middle">main.ts</text>
+
+  <rect class="inner" x="776" y="70" width="114" height="34" rx="8"/>
+  <text class="t-mono" x="833" y="91" text-anchor="middle">your driver</text>
+
+  <line x1="703" y1="104" x2="738" y2="124" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+  <line x1="833" y1="104" x2="798" y2="124" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+
+  <rect x="646" y="128" width="244" height="44" rx="9" fill="var(--hs-warn-soft, rgba(217, 119, 6, 0.12))" stroke="var(--hs-warn, #d97706)" stroke-width="1.2"/>
+  <text class="t-sub" x="768" y="147" text-anchor="middle" style="fill: var(--hs-warn, #b45309); font-weight: 600;">Prepared SQL + Array Decode</text>
+  <text class="t-sub" x="768" y="163" text-anchor="middle" style="font-size: 11.5px;">Validates every cell against sql.lock</text>
+
+  <line x1="768" y1="172" x2="768" y2="190" stroke="var(--vp-c-text-3, #8e8e93)" stroke-width="1.3" marker-end="url(#hs-arr-muted)"/>
+
+  <rect class="inner" x="654" y="194" width="228" height="32" rx="8"/>
+  <text class="t-mono" x="768" y="214" text-anchor="middle">Typed, verified rows</text>
+
+  <text class="t-pill" x="768" y="246" text-anchor="middle" fill="var(--hs-warn, #b45309)">Zero query-builder overhead</text>
+</svg>

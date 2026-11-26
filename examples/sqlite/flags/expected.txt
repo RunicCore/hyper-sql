@@ -1,0 +1,4 @@
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights"},{"isbn":"978-0-00-000001-7","title":"The Salt Road"}]
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights","author":null},{"isbn":"978-0-00-000001-7","title":"The Salt Road","author":"Mara Lind"}]
+[null,"Mara Lind"]
+[{"isbn":"978-0-00-000003-1","title":"Harbour Lights"},{"isbn":"978-0-00-000002-4","title":"Night Ferries"},{"isbn":"978-0-00-000001-7","title":"The Salt Road"}]

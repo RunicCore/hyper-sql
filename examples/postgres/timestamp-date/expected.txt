@@ -1,0 +1,2 @@
+[{"id":1,"flight":"KX101","departs":"2026-03-14T18:30:00.123Z","boarded":null},{"id":2,"flight":"KX230","departs":"2026-03-15T07:05:00.000Z","boarded":"2026-03-15T06:40:00.000Z"}]
+src/departures-after.sql: column departs: expected a timestamp, got text

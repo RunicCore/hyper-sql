@@ -1,0 +1,61 @@
+{
+  "schemaHash": "e74994f75e707976",
+  "tables": {
+    "books": [
+      {
+        "name": "isbn",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "price_cents",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "reports": [
+      {
+        "name": "name",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "sql",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/report-sql.sql": {
+      "hash": "567ec770cf443b2d",
+      "columns": [
+        {
+          "name": "sql",
+          "table": "reports",
+          "column": "sql",
+          "type": "TEXT"
+        }
+      ]
+    },
+    "src/seed.sql#addBook": {
+      "hash": "5f915d7ac93725ed",
+      "columns": []
+    },
+    "src/seed.sql#addReport": {
+      "hash": "7daa8eb703e02ecf",
+      "columns": []
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

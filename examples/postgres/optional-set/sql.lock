@@ -1,0 +1,124 @@
+{
+  "schemaHash": "6eff45743d2891c0",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "gate",
+        "type": "text",
+        "notNull": false,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "revision",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      }
+    ]
+  },
+  "queries": {
+    "src/flight-by-number.sql": {
+      "hash": "150fe8c226065f8e",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "table": "flights",
+          "column": "destination",
+          "type": "text"
+        },
+        {
+          "name": "gate",
+          "table": "flights",
+          "column": "gate",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "table": "flights",
+          "column": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "revision",
+          "table": "flights",
+          "column": "revision",
+          "type": "int4"
+        }
+      ]
+    },
+    "src/seed.sql#addFlight": {
+      "hash": "3600b598f4d8b455",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "gate",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        }
+      ],
+      "columns": []
+    },
+    "src/update-flight.sql": {
+      "hash": "9b19beeb168d532a",
+      "params": [
+        {
+          "name": "destination",
+          "type": "text"
+        },
+        {
+          "name": "gate",
+          "type": "text"
+        },
+        {
+          "name": "seats",
+          "type": "int4"
+        },
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

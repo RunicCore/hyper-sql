@@ -1,0 +1,6 @@
+[{"title":"The Salt Road","price_cents":1450}]
+{"isbn":"978-0-00-000002-4","title":"Night Ferries"}
+{"isbn":"978-0-00-000003-1","title":"Harbour Lights"}
+undefined
+[{"isbn":"978-0-00-000004-8","title":"Quiet Harbour","price_cents":990},{"isbn":"978-0-00-000001-7","title":"The Salt Road","price_cents":1450}]
+[{"price_cents":990,"n":2}]

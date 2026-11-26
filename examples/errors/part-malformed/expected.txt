@@ -1,0 +1,1 @@
+src/query.sql: HSQL7001: malformed mark: write /*if :p*/, /*on :f*/, /*off :f*/, /*sort :p a = x | b = y*/ or /*end*/

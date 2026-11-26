@@ -1,0 +1,4 @@
+[{"id":1}]
+id 1: {"name":"Mara Lind","profile":{"website":"https://example.org/lind","genres":["travel","fiction"]}}
+id 2: src/profile-of.sql: column profile: expected JSON text, got text
+id 3: src/profile-of.sql: column profile: expected JSON that the check function accepts, got text

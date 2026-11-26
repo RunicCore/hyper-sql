@@ -1,0 +1,4 @@
+{"isbn":"978-0-00-000001-7","title":"The Salt Road","author":"MIRA VOSS","doubled":2900}
+{"isbn":"978-0-00-000002-4","title":"Night Ferries","author":"MIRA VOSS","doubled":1980}
+{"isbn":"978-0-00-000002-4","title":"Night Ferries"}
+undefined

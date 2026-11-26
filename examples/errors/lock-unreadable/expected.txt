@@ -1,0 +1,1 @@
+HSQL1002: sql.lock is not a lock file (the file is not an object): run hyper-sql pull

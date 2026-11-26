@@ -1,0 +1,1 @@
+tsconfig.json: types: HSQL9006: types must be an object that sets int8 to "bigint" or "number" and timestamp to "string" or "Date", for example { "int8": "number", "timestamp": "Date" }

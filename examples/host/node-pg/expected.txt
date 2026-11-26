@@ -1,0 +1,4 @@
+{"changes":1}
+{"id":"1n","number":"KX101","price":"199.50","departs":"2026-03-14"}
+undefined
+{"n":"2n"}

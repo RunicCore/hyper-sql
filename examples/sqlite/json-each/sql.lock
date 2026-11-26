@@ -1,0 +1,78 @@
+{
+  "schemaHash": "b8dba8c2ef0b9131",
+  "tables": {
+    "posts": [
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "tags",
+        "type": "TEXT",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/seed.sql#addPost": {
+      "hash": "f62b816bcd7fe8ff",
+      "columns": []
+    },
+    "src/tag-names.sql": {
+      "hash": "b881356eac86d625",
+      "columns": [
+        {
+          "name": "id",
+          "table": "posts",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "value",
+          "table": "json_each",
+          "column": "value",
+          "type": null
+        }
+      ]
+    },
+    "src/tags.sql": {
+      "hash": "dae425baec635483",
+      "columns": [
+        {
+          "name": "id",
+          "table": "posts",
+          "column": "id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "key",
+          "table": "json_each",
+          "column": "key",
+          "type": null
+        },
+        {
+          "name": "value",
+          "table": "json_each",
+          "column": "value",
+          "type": null
+        },
+        {
+          "name": "type",
+          "table": "json_each",
+          "column": "type",
+          "type": null
+        }
+      ]
+    }
+  },
+  "sqliteVersion": "3.53.4"
+}

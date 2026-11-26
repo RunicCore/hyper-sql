@@ -1,0 +1,5 @@
+before: 0
+committed 1 row, count: 1
+inside: 2
+threw: no seat left
+after the throw: 1

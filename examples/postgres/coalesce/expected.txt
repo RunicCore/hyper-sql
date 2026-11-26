@@ -1,0 +1,2 @@
+{"number":"KX101","delay_minutes":15,"delay":15}
+{"number":"KX230","delay_minutes":null,"delay":0}

@@ -1,0 +1,1 @@
+tsconfig.json: sqliteStrict: HSQL9007: sqliteStrict must be true or false: false lets the SQLite pull accept a table that is not STRICT

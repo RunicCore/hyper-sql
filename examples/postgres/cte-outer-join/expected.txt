@@ -1,0 +1,2 @@
+{"number":"KX101","booked_flight":"KX101"}
+{"number":"KX230","booked_flight":null}

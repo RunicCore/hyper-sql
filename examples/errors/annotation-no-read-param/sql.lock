@@ -1,0 +1,95 @@
+{
+  "schemaHash": "a36c9f294a8223d3",
+  "tables": {
+    "bookings": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "flight_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "passenger_id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "flights": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "departs_at",
+        "type": "timestamptz",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "seats",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "tags",
+        "type": "_jsonb",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ],
+    "passengers": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/query.sql": {
+      "hash": "a16afb1bd3d7c6cd",
+      "params": [
+        {
+          "name": "tags",
+          "type": "_jsonb"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "flights",
+          "column": "id",
+          "type": "int4"
+        }
+      ]
+    }
+  },
+  "types": {
+    "_jsonb": {
+      "array": "jsonb"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+src/query.sql: HSQL5002: JOIN .. USING: use ON with qualified columns

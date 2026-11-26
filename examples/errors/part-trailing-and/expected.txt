@@ -1,0 +1,1 @@
+src/query.sql: HSQL7008: /*if :p*/ ends with AND: move the AND to the front, /*if :p*/ AND … /*end*/

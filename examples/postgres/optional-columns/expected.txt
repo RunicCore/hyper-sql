@@ -1,0 +1,3 @@
+[{"number":"KX101","destination":"LIS","seats":150,"status":"scheduled"}]
+[{"number":"KX102","destination":"AMS","seats":96,"status":"scheduled"}]
+[{"number":"KX230","destination":"KEF","seats":120,"status":"delayed"}]

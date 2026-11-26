@@ -1,0 +1,63 @@
+{
+  "schemaHash": "8898901fbe4174bb",
+  "tables": {
+    "flights": [
+      {
+        "name": "number",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "manifest",
+        "type": "jsonb",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-flight.sql": {
+      "hash": "f61d4432fbabf8bc",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "manifest",
+          "type": "jsonb"
+        }
+      ],
+      "columns": [
+        {
+          "name": "number",
+          "table": "flights",
+          "column": "number",
+          "type": "text"
+        }
+      ]
+    },
+    "src/manifest-of.sql": {
+      "hash": "09cb5e0af59e5a45",
+      "params": [
+        {
+          "name": "number",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "manifest",
+          "table": "flights",
+          "column": "manifest",
+          "type": "jsonb"
+        }
+      ]
+    },
+    "src/seed.sql#addBrokenFlights": {
+      "hash": "6a82837464adf939",
+      "columns": []
+    }
+  }
+}

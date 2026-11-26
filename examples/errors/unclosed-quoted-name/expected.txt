@@ -1,0 +1,1 @@
+src/query.sql:1:8: HSQL2002: unclosed quoted name: add the closing ]

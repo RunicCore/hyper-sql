@@ -1,0 +1,107 @@
+{
+  "schemaHash": "0ae9b1a5957552b4",
+  "tables": {
+    "departures": [
+      {
+        "name": "id",
+        "type": "int4",
+        "notNull": true,
+        "hasDefault": true
+      },
+      {
+        "name": "flight",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "departs",
+        "type": "timestamptz",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "boarded",
+        "type": "timestamp",
+        "notNull": false,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/add-departure.sql": {
+      "hash": "a48215164067df6b",
+      "params": [
+        {
+          "name": "flight",
+          "type": "text"
+        },
+        {
+          "name": "departs",
+          "type": "timestamptz"
+        },
+        {
+          "name": "boarded",
+          "type": "timestamp"
+        }
+      ],
+      "columns": []
+    },
+    "src/departures-after.sql": {
+      "hash": "6450fb638e9577c5",
+      "params": [
+        {
+          "name": "since",
+          "type": "timestamptz"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "table": "departures",
+          "column": "id",
+          "type": "int4"
+        },
+        {
+          "name": "flight",
+          "table": "departures",
+          "column": "flight",
+          "type": "text"
+        },
+        {
+          "name": "departs",
+          "table": "departures",
+          "column": "departs",
+          "type": "timestamptz"
+        },
+        {
+          "name": "boarded",
+          "table": "departures",
+          "column": "boarded",
+          "type": "timestamp"
+        }
+      ]
+    },
+    "src/seed.sql#setTimeZone": {
+      "hash": "08444f1de408d8cf",
+      "params": [
+        {
+          "name": "zone",
+          "type": "text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "set_config",
+          "table": null,
+          "column": null,
+          "type": "text"
+        }
+      ]
+    },
+    "src/seed.sql#addInfiniteDeparture": {
+      "hash": "fd07586a0fe5a720",
+      "columns": []
+    }
+  }
+}

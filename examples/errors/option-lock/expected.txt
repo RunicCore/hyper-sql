@@ -1,0 +1,1 @@
+tsconfig.json: lock: HSQL9004: lock must be a file path, for example "sql.lock"

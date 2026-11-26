@@ -1,0 +1,63 @@
+{
+  "schemaHash": "39bffea8b139fb80",
+  "tables": {
+    "airports": [
+      {
+        "name": "code",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      },
+      {
+        "name": "city",
+        "type": "text",
+        "notNull": true,
+        "hasDefault": false
+      }
+    ]
+  },
+  "queries": {
+    "src/airports.sql#cities": {
+      "hash": "f6906c24be7adf8e",
+      "columns": [
+        {
+          "name": "city",
+          "table": "airports",
+          "column": "city",
+          "type": "text"
+        }
+      ]
+    },
+    "src/airports.sql#firstByCode": {
+      "hash": "68a21b4f99029bc5",
+      "columns": [
+        {
+          "name": "code",
+          "table": "airports",
+          "column": "code",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "table": "airports",
+          "column": "city",
+          "type": "text"
+        }
+      ]
+    },
+    "src/airports.sql#addAirport": {
+      "hash": "050889a5a9c6c70b",
+      "params": [
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        }
+      ],
+      "columns": []
+    }
+  }
+}

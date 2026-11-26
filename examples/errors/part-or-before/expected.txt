@@ -1,0 +1,1 @@
+src/query.sql: HSQL7011: /*if :p*/ follows an OR in the same clause, so its AND would bind to the last term only: put the OR terms in brackets before it, WHERE (a OR b) /*if :p*/ AND … /*end*/

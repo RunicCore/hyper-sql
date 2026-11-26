@@ -1,0 +1,1 @@
+tsconfig.json: journal: HSQL9005: unknown option: the options are dialect, schema, lock, sqliteStrict and types

@@ -1,0 +1,3 @@
+{"destination":"KEF","seats":96,"is_total":0}
+{"destination":"LIS","seats":300,"is_total":0}
+{"destination":null,"seats":396,"is_total":1}

@@ -1,0 +1,1 @@
+src/query.sql: HSQL7023: /*sort :s …*/ must list its choices as name = SQL, split by |: /*sort :p newest = t.created_at DESC | title = t.title, t.id*/ t.created_at DESC /*end*/ (a lone | of the SQL goes in brackets)

@@ -1,0 +1,1 @@
+src/query.sql: HSQL7010: /*if :p*/ would change how the other terms bind with OR: put the OR terms in brackets, /*if :p*/ AND (a OR b) /*end*/
