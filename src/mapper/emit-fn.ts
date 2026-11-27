@@ -98,22 +98,17 @@ function changesData(q: Query): boolean {
   return q.body.kind !== 'select' || q.ctes.some((c) => changesData(c.query))
 }
 
-// Does a SELECT arm carry a top-level Postgres row-locking clause (FOR [NO KEY] UPDATE / FOR [KEY] SHARE)?
+// Does a SELECT arm (including nested sub-SELECTs) carry a Postgres row-locking clause (FOR [NO KEY] UPDATE / FOR [KEY] SHARE)?
 function armLocksRows(tokens: readonly Token[]): boolean {
-  let depth = 0
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]
-    if (t === undefined) continue
-    if (t.kind === 'open') depth++
-    else if (t.kind === 'close') depth--
-    else if (depth === 0 && isKeyword(t, 'for')) {
-      const a = tokens[i + 1]
-      const b = tokens[i + 2]
-      const c = tokens[i + 3]
-      if (a !== undefined && (isKeyword(a, 'update') || isKeyword(a, 'share'))) return true
-      if (a !== undefined && b !== undefined && isKeyword(a, 'key') && isKeyword(b, 'share')) return true
-      if (a !== undefined && b !== undefined && c !== undefined && isKeyword(a, 'no') && isKeyword(b, 'key') && isKeyword(c, 'update')) return true
-    }
+    if (t === undefined || !isKeyword(t, 'for')) continue
+    const a = tokens[i + 1]
+    const b = tokens[i + 2]
+    const c = tokens[i + 3]
+    if (a !== undefined && (isKeyword(a, 'update') || isKeyword(a, 'share'))) return true
+    if (a !== undefined && b !== undefined && isKeyword(a, 'key') && isKeyword(b, 'share')) return true
+    if (a !== undefined && b !== undefined && c !== undefined && isKeyword(a, 'no') && isKeyword(b, 'key') && isKeyword(c, 'update')) return true
   }
   return false
 }
