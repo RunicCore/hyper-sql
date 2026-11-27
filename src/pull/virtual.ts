@@ -69,7 +69,7 @@ export type EmitResult =
 
 // Writes `<file>.gen.ts` for each .sql file of the project (schema.sql too, which the query modules import), and removes the
 // `<file>.gen.ts` that emit wrote for a .sql file that is gone.
-export function emit(host: Door & Pick<Host, 'writeText' | 'remove'>, options: MapperOptions, covers: Covers, dir: string, schemaImportSuffix: string = GEN_SUFFIX): EmitResult {
+export function emit(host: Door & Pick<Host, 'writeText' | 'remove'>, options: MapperOptions, covers: Covers, dir: string, schemaImportSuffix: typeof GEN_SUFFIX | typeof GEN_IMPORT_EXTENSIONLESS = GEN_SUFFIX): EmitResult {
   const opened = openProject(host, options, covers, dir, schemaImportSuffix)
   if (opened.kind === 'refused') return opened
   const files = new Set(sqlFiles(host, dir, covers).map((path) => resolvePath(dir, path)))
