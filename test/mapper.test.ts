@@ -1203,11 +1203,13 @@ export const rows: readonly Row[] = [
       expectJson('postgres', paramsText('SELECT 1 FROM users WHERE :x IS NULL', 'postgres', 'x:int4'), 'x: number?'),
   },
   {
-    name: 'colref IN (:a, :b) gives each parameter the column type; Postgres = ANY(:p) and SQLite IN (SELECT value FROM json_each(:p)) give a list',
+    name: 'colref IN (:a, :b) gives each parameter the column type; Postgres = ANY(:p), <> ALL(:p), != ALL(:p) and SQLite IN (SELECT value FROM json_each(:p)) give a list',
     cases: [],
     check: () =>
       expectJson('in', paramsText('SELECT 1 FROM users u WHERE u.id IN (:a, :b) AND u.name NOT IN (:c, 1, :d + 1)', 'sqlite', ''), "a: S.users['id'] | b: S.users['id'] | c: S.users['name'] | d: annotate(shape)") ??
       expectJson('any', paramsText('SELECT 1 FROM users u WHERE u.id = ANY(:ids)', 'postgres', 'ids:_int4'), "ids: S.users['id'][]") ??
+      expectJson('all <>', paramsText('SELECT 1 FROM users WHERE id <> ALL(:ids)', 'postgres', 'ids:_int4'), "ids: S.users['id'][]") ??
+      expectJson('all !=', paramsText('SELECT 1 FROM users u WHERE u.name != ALL(:names) AND u.id <> ALL(:ids)', 'postgres', 'names:_text, ids:_int4'), "names: S.users['name'][] | ids: S.users['id'][]") ??
       expectJson('json', paramsText('SELECT 1 FROM users u WHERE u.id IN (SELECT value FROM json_each(:ids))', 'sqlite', ''), "ids: S.users['id'][] json") ??
       expectJson('other json', paramsText('SELECT 1 FROM users u WHERE u.id IN (SELECT value FROM json_each(:ids) WHERE 1)', 'sqlite', ''), 'ids: annotate(shape)'),
   },

@@ -219,8 +219,13 @@ function useAt(dialect: Dialect, e: readonly Token[], i: number, scope: Scope): 
   }
   const right = isPunct(next, COMPARISONS) ? colrefFrom(e, i + 2) : undefined
   if (right !== undefined && operandStartsAt(e, i) && operandEndsAt(e, right.end)) return typedUse(scope, right, 'scalar', undefined)
-  // Postgres: colref = ANY(:p)
-  if (dialect === 'postgres' && e[i - 1]?.kind === 'open' && isWordIn(e[i - 2], ['any']) && isPunct(e[i - 3], ['=']) && next?.kind === 'close') {
+  // Postgres: colref = ANY(:p), colref <> ALL(:p), colref != ALL(:p)
+  if (
+    dialect === 'postgres' &&
+    e[i - 1]?.kind === 'open' &&
+    next?.kind === 'close' &&
+    ((isWordIn(e[i - 2], ['any']) && isPunct(e[i - 3], ['='])) || (isWordIn(e[i - 2], ['all']) && isPunct(e[i - 3], ['<>', '!='])))
+  ) {
     const c = colrefTo(e, i - 4)
     if (c !== undefined) return typedUse(scope, c, 'array', undefined)
   }

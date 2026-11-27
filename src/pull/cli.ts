@@ -8,10 +8,10 @@ import { resolvePath } from '../mapper/paths.ts'
 import type { MapperOptions } from '../mapper/protocol.ts'
 import type { Covers } from './files.ts'
 import { checkLock, pull } from './pull.ts'
-import { GEN_SUFFIX, emit } from './virtual.ts'
+import { GEN_IMPORT_EXTENSIONLESS, GEN_SUFFIX, emit } from './virtual.ts'
 import { readProjectOptions } from './project.ts'
 
-const USAGE = 'usage: hyper-sql pull [--check] [-p tsconfig.json] | hyper-sql emit [-p tsconfig.json]'
+const USAGE = 'usage: hyper-sql pull [--check] [-p tsconfig.json] | hyper-sql emit [--extensionless] [-p tsconfig.json]'
 
 export interface CliResult {
   readonly code: 0 | 1 | 2
@@ -22,22 +22,24 @@ export interface CliResult {
 type Command =
   | { readonly kind: 'pull'; readonly tsconfig: string }
   | { readonly kind: 'check'; readonly tsconfig: string }
-  | { readonly kind: 'emit'; readonly tsconfig: string }
+  | { readonly kind: 'emit'; readonly tsconfig: string; readonly extensionless: boolean }
 
 function parseArgs(argv: readonly string[]): Command | undefined {
   const word = argv[0]
   if (word !== 'pull' && word !== 'emit') return undefined
   const rest = argv.slice(1)
   let check = false
+  let extensionless = false
   let tsconfig = 'tsconfig.json'
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]
     const path = rest[i + 1]
     if (a === '--check' && word === 'pull') check = true
+    else if (a === '--extensionless' && word === 'emit') extensionless = true
     else if (a === '-p' && path !== undefined) { tsconfig = path; i++ }
     else return undefined
   }
-  return { kind: word === 'emit' ? 'emit' : check ? 'check' : 'pull', tsconfig }
+  return word === 'emit' ? { kind: 'emit', tsconfig, extensionless } : { kind: check ? 'check' : 'pull', tsconfig }
 }
 
 // What the arguments and the project file give, before any database is touched: the refusal with its exit code, or the command to run.
@@ -73,7 +75,7 @@ export async function run(host: Host, argv: readonly string[], cwd: string): Pro
       return r.kind === 'fresh' ? { code: 0, out: [options.lock + ' is fresh'], err: [] } : { code: 1, out: [], err: r.lines }
     }
     case 'emit': {
-      const r = emit(host, options, covers, dir)
+      const r = emit(host, options, covers, dir, command.extensionless ? GEN_IMPORT_EXTENSIONLESS : GEN_SUFFIX)
       return r.kind === 'written' ? { code: 0, out: ['emit: ' + String(r.files) + ' files written (*' + GEN_SUFFIX + ')' + (r.removed > 0 ? ', ' + String(r.removed) + ' removed (their .sql file is gone)' : '')], err: [] } : { code: 1, out: [], err: r.lines }
     }
     default: return assertNever(command)
