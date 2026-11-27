@@ -25,10 +25,12 @@ export interface SqliteStatement {
   setReturnArrays(enabled: boolean): void
 }
 
-// A statement as the run time sends it: the name of its file (or of its `#name`) for a message, and the SQL text with ?n parameters.
+// A statement as the run time sends it: the name of its file (or of its `#name`) for a message, the SQL text with ?n/$n parameters,
+// and whether it writes data or acquires row locks (emitted at build time from the SQL AST or `-- @write`).
 export interface Query {
   readonly name: string
   readonly text: string
+  readonly writes: boolean
 }
 
 // What a database must have for the adapter (the part of node:sqlite's DatabaseSync that a query function uses).

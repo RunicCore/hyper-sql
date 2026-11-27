@@ -2021,6 +2021,54 @@ export const rows: readonly Row[] = [
       ])
     },
   },
+  {
+    name: 'Query.writes is emitted at compile time for DML, CTE DML, SELECT FOR UPDATE/SHARE, and -- @write, while pure SELECT with write words in strings stays false; quantified ANY/SOME/ALL comparison operators type array params',
+    cases: [
+      pgCase(
+        [
+          '-- @name pureRead',
+          "SELECT id FROM users WHERE name <> 'DELETE FROM users' AND name < ALL(:namesA) AND name = SOME(:namesB)",
+          '-- @name lockRow',
+          'SELECT id FROM users WHERE id = :id FOR NO KEY UPDATE',
+          '-- @name lockShare',
+          'SELECT id FROM users WHERE id = :id FOR SHARE',
+          '-- @name annotatedWrite',
+          '-- @write',
+          'SELECT id FROM users WHERE id = :id',
+          '-- @name cteWrite',
+          '-- @many',
+          'WITH u AS (UPDATE users SET name = :name WHERE id = :id RETURNING id) SELECT id FROM u',
+          '-- @name dynamicWrite',
+          'UPDATE users SET /*if :name*/ name = :name, /*end*/ id = id WHERE id = :id',
+        ].join('\n'),
+        '/p/src/writes.sql',
+        [
+          ['src/writes.sql#pureRead', 0, { columns: [PG_ID], params: [{ name: 'namesA', type: '_text' }, { name: 'namesB', type: '_text' }] }],
+          ['src/writes.sql#lockRow', 1, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#lockShare', 2, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#annotatedWrite', 3, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#cteWrite', 4, { columns: [PG_ID], params: [{ name: 'name', type: 'text' }, { name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#dynamicWrite', 5, { columns: [], params: [{ name: 'name', type: 'text' }, { name: 'id', type: 'int8' }] }],
+        ],
+      ),
+    ],
+    check: ([o]) => {
+      const defs = lines(o).filter((l) => l.startsWith('const sql_') || l.endsWith('], true)'))
+      const params = lines(o).filter((l) => l.startsWith('  namesA:') || l.startsWith('  namesB:'))
+      return expectJson('defs', defs, [
+        "const sql_pureRead = defineQuery('src/writes.sql#pureRead', 'SELECT id FROM users WHERE name <> \\'DELETE FROM users\\' AND name < ALL($1) AND name = SOME($2)')",
+        "const sql_lockRow = defineQuery('src/writes.sql#lockRow', 'SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE', true)",
+        "const sql_lockShare = defineQuery('src/writes.sql#lockShare', 'SELECT id FROM users WHERE id = $1 FOR SHARE', true)",
+        "const sql_annotatedWrite = defineQuery('src/writes.sql#annotatedWrite', 'SELECT id FROM users WHERE id = $1', true)",
+        "const sql_cteWrite = defineQuery('src/writes.sql#cteWrite', 'WITH u AS (UPDATE users SET name = $1 WHERE id = $2 RETURNING id) SELECT id FROM u', true)",
+        "const sql_dynamicWrite = defineForms('src/writes.sql#dynamicWrite', 'postgres', [",
+        '], true)',
+      ]) ?? expectJson('params', params, [
+        "  namesA: ReadonlyArray<NonNullable<S.Users['name']>>",
+        "  namesB: ReadonlyArray<NonNullable<S.Users['name']>>",
+      ])
+    },
+  },
 ]
 
 export interface Report {

@@ -34,7 +34,7 @@ async function uncheckedPostgres<Row>(db: PgDb, q: Query, params: readonly SqlVa
 export function unchecked<Row>(db: SqlDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>): Row[]
 export function unchecked<Row>(db: PgDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>): Promise<Row[]>
 export function unchecked<Row>(db: SqlDb | PgDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>): Row[] | Promise<Row[]> {
-  const q: Query = { name: text, text }
+  const q: Query = { name: text, text, writes: true }
   switch (db.dialect) {
     case 'sqlite': return uncheckedSqlite(db, q, params, decode)
     case 'postgres': return uncheckedPostgres(db, q, params, decode)

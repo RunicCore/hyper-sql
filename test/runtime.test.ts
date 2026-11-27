@@ -17,7 +17,7 @@ export interface Row {
   readonly check: () => string | undefined
 }
 
-const Q: Query = { name: 'src/q.sql', text: 'SELECT 1' }
+const Q: Query = { name: 'src/q.sql', text: 'SELECT 1', writes: false }
 
 function strings(list: readonly unknown[]): string[] {
   const out: string[] = []
@@ -203,8 +203,8 @@ export const sqliteRows: readonly SqliteRow[] = [
       let prepared = 0
       const handle: SqliteHandle = { prepare: (sql) => { prepared++; return db.prepare(sql) } }
       const adapter = sqlite(handle)
-      const all: Query = { name: 'all', text: 'SELECT id, name FROM t WHERE id >= ?1 ORDER BY id' }
-      const run: Query = { name: 'run', text: 'UPDATE t SET name = ?2 WHERE id = ?1' }
+      const all: Query = { name: 'all', text: 'SELECT id, name FROM t WHERE id >= ?1 ORDER BY id', writes: false }
+      const run: Query = { name: 'run', text: 'UPDATE t SET name = ?2 WHERE id = ?1', writes: true }
       const first = adapter.all(all, [1])
       const second = adapter.all(all, [2])
       const done = adapter.run(run, [1, 'amy'])
@@ -225,8 +225,8 @@ export const sqliteRows: readonly SqliteRow[] = [
       const db = open()
       db.exec('CREATE TABLE t (id INTEGER PRIMARY KEY, n INTEGER NOT NULL) STRICT')
       const adapter = sqlite({ prepare: (sql) => db.prepare(sql) })
-      const q: Query = { name: 'src/q.sql', text: 'SELECT n, id FROM t WHERE n = ?1' }
-      const added = adapter.run({ name: 'add', text: 'INSERT INTO t (n) VALUES (?1)' }, [9007199254740993n])
+      const q: Query = { name: 'src/q.sql', text: 'SELECT n, id FROM t WHERE n = ?1', writes: false }
+      const added = adapter.run({ name: 'add', text: 'INSERT INTO t (n) VALUES (?1)', writes: true }, [9007199254740993n])
       const [cells] = adapter.all(q, [9007199254740993n])
       db.close()
       return same('read', [String(int64(cells?.[0], q, 'n')), String(int(cells?.[1], q, 'id'))], ['9007199254740993', '1']) ??
@@ -247,7 +247,7 @@ export const sqliteRows: readonly SqliteRow[] = [
       const db = open()
       db.exec('CREATE TABLE t (n INTEGER NOT NULL) STRICT; INSERT INTO t VALUES (9007199254740993)')
       const adapter = sqlite({ prepare: (sql) => db.prepare(sql) })
-      const q: Query = { name: 'src/q.sql', text: 'SELECT n FROM t' }
+      const q: Query = { name: 'src/q.sql', text: 'SELECT n FROM t', writes: false }
       const [cells] = adapter.all(q, [])
       db.close()
       return same('int', thrown(() => int(cells?.[0], q, 'n')), 'src/q.sql: column n: expected an integer in the safe range, got a bigint')
@@ -351,7 +351,7 @@ export const asyncRows: readonly AsyncRow[] = [
       const row: readonly Wire[] = [[INT4, '1']]
       const { client } = scripted([{ rows: [row, row], rowCount: 2 }, { rows: [row], rowCount: 1 }, { rows: [], rowCount: null }])
       const db = postgres(client)
-      const named: Query = { name: 'src/one.sql', text: 'SELECT 1' }
+      const named: Query = { name: 'src/one.sql', text: 'SELECT 1', writes: false }
       const record: { [name: string]: SqlOutput } = {}
       record['a'] = 1
       const objectRows: PgResult['rows'] = []

@@ -479,14 +479,14 @@ function adapterRows(name: string, check: (pdb: PgDb) => Promise<string | undefi
   }))
 }
 
-const textQuery = (text: string): { readonly name: string; readonly text: string } => ({ name: text, text })
+const textQuery = (text: string, writes = false): { readonly name: string; readonly text: string; readonly writes: boolean } => ({ name: text, text, writes })
 
 const adapterTransactionRows = adapterRows(
   'pg.transaction on a real server: a body that throws is rolled back and its error rethrown, a body that returns is committed, and a COMMIT after a caught failed statement is refused and leaves nothing',
   async (pdb) => {
     const count = async (): Promise<string> => JSON.stringify(await pdb.all(textQuery('SELECT count(*) FROM hsql_tx'), [])) // int8 reaches the reads as text
-    await pdb.all(textQuery('CREATE TEMP TABLE hsql_tx (n int PRIMARY KEY)'), []) // a TEMP table: it belongs to this connection and goes with it
-    const insert = (tx: PgDb, n: number): Promise<{ changes: number }> => tx.run({ name: 'insert', text: 'INSERT INTO hsql_tx VALUES ($1)' }, [n])
+    await pdb.all(textQuery('CREATE TEMP TABLE hsql_tx (n int PRIMARY KEY)', true), []) // a TEMP table: it belongs to this connection and goes with it
+    const insert = (tx: PgDb, n: number): Promise<{ changes: number }> => tx.run({ name: 'insert', text: 'INSERT INTO hsql_tx VALUES ($1)', writes: true }, [n])
     const boom = new Error('boom')
     const thrown = await pdb.transaction(async (tx) => { await insert(tx, 1); throw boom }).then(() => 'no error', (e: unknown) => e === boom)
     const afterThrow = await count()

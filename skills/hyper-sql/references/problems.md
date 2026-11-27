@@ -565,6 +565,26 @@ Fix: Pass the elements as a text array and cast in SQL: `:tags::text[]::jsonb[]`
 
 Example: [examples/errors/annotation-no-read-param](../../../examples/errors/annotation-no-read-param/README.md)
 
+## HSQL3021 — annotation-second-write
+
+Message: `HSQL3021: second @write annotation: keep only one`
+
+Example output: `src/query.sql: HSQL3021: second @write annotation: keep only one`
+
+File: `src/query.sql`
+
+```sql
+-- @write
+-- @write
+SELECT title FROM books WHERE isbn = :isbn
+```
+
+A statement can only have one `-- @write` annotation, but this query specifies two.
+
+Fix: Remove the duplicate `-- @write` annotation and keep only one.
+
+Example: [examples/errors/annotation-second-write](../../../examples/errors/annotation-second-write/README.md)
+
 ## HSQL4001 — shape-unbalanced
 
 Message: `HSQL4001: bracket ( has no match: add the matching bracket`

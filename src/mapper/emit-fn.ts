@@ -11,6 +11,7 @@ import { annotationMessage } from './problems.ts'
 import { importLines, annotationOf, paramsInterface, pascal, rowInterface, rowMembers } from './emit-types.ts'
 import { memberOf, propName, quote } from './tsquote.ts'
 import type { EmitCtx } from './emit-types.ts'
+import { isKeyword } from './lexer.ts'
 import type { Token } from './lexer.ts'
 import type { OutCol } from './items.ts'
 import { statementKey } from './paths.ts'
@@ -97,6 +98,33 @@ function changesData(q: Query): boolean {
   return q.body.kind !== 'select' || q.ctes.some((c) => changesData(c.query))
 }
 
+// Does a SELECT arm carry a top-level Postgres row-locking clause (FOR [NO KEY] UPDATE / FOR [KEY] SHARE)?
+function armLocksRows(tokens: readonly Token[]): boolean {
+  let depth = 0
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i]
+    if (t === undefined) continue
+    if (t.kind === 'open') depth++
+    else if (t.kind === 'close') depth--
+    else if (depth === 0 && isKeyword(t, 'for')) {
+      const a = tokens[i + 1]
+      const b = tokens[i + 2]
+      const c = tokens[i + 3]
+      if (a !== undefined && (isKeyword(a, 'update') || isKeyword(a, 'share'))) return true
+      if (a !== undefined && b !== undefined && isKeyword(a, 'key') && isKeyword(b, 'share')) return true
+      if (a !== undefined && b !== undefined && c !== undefined && isKeyword(a, 'no') && isKeyword(b, 'key') && isKeyword(c, 'update')) return true
+    }
+  }
+  return false
+}
+
+// Does the statement write data or acquire row locks (so routing adapters send it to primary / mark dirty)?
+function statementWrites(q: Query): boolean {
+  if (changesData(q)) return true
+  if (q.body.kind === 'select' && q.body.arms.some((a) => armLocksRows(a.tokens))) return true
+  return q.ctes.some((c) => statementWrites(c.query))
+}
+
 // The result of a statement with no result annotation: @exec for an INSERT, UPDATE or DELETE with no RETURNING (there is no row to give), else @many.
 function defaultResult(q: Query): 'many' | 'exec' {
   return q.body.kind !== 'select' && q.body.returning === undefined ? 'exec' : 'many'
@@ -149,7 +177,8 @@ function emitStatement(host: Pick<MapperHost, 'sha256'>, env: QueryEnv, m: Virtu
   const dialect = env.emit.dialect
   const dbType = m.useDb(dialect)
   const pieces = sqlPieces(env.emit.dialect, st.tokens)
-  const b: BodyOf = { fn, at, file: fileName, key: statementKey(env.configDir, fileName, st.name), pieces, result, type, forms, flags: typing.flags }
+  const writes = st.write !== undefined || (shaped.kind === 'ok' && statementWrites(shaped.query))
+  const b: BodyOf = { fn, at, file: fileName, key: statementKey(env.configDir, fileName, st.name), pieces, result, writes, type, forms, flags: typing.flags }
   const own = type + 'Params'
   const byFlags = result !== 'exec' && typing.rows.kind === 'byFlags'
   // One signature, or one for each form of the flags and a last one for flags that are plain booleans.
@@ -192,6 +221,7 @@ interface BodyOf {
   readonly key: string // the statement as the lock and a message name it
   readonly pieces: readonly Piece[]
   readonly result: 'one' | 'many' | 'exec'
+  readonly writes: boolean
   readonly type: string // the Pascal name of the statement: its Params and Row types
   readonly forms: readonly { readonly name: string; readonly values: readonly boolean[] | undefined; readonly cols: readonly OutCol[] }[]
   readonly flags: readonly FlagOut[]
@@ -381,7 +411,7 @@ function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Stat
   let setup: string
   if (dynamic) {
     m.useRuntime('defineForms')
-    m.body.raw('const ' + sql + ' = defineForms(' + quote(b.key) + ', ' + quote(env.emit.dialect) + ', [\n' + b.pieces.map((p) => '  ' + pieceLiteral(p) + ',\n').join('') + '])\n')
+    m.body.raw('const ' + sql + ' = defineForms(' + quote(b.key) + ', ' + quote(env.emit.dialect) + ', [\n' + b.pieces.map((p) => '  ' + pieceLiteral(p) + ',\n').join('') + ']' + (b.writes ? ', true' : '') + ')\n')
     const on = switchesOf(b.pieces).map((x) => (x.kind === 'if' ? access(x.name) + ' !== undefined' : access(x.name) + ' === true'))
     const picks = sortsOf(b.pieces).map((x) => access(x.name))
     setup = '  const f = ' + sql + '.form([' + on.join(', ') + '], [' + picks.join(', ') + '])\n  const q = f.query\n'
@@ -392,7 +422,7 @@ function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Stat
   } else {
     const rendered = renderSql(env.emit.dialect, b.pieces, { values: [], flags: [], sorts: new Map<string, string>() })
     m.useRuntime('defineQuery')
-    m.body.raw('const ' + sql + ' = defineQuery(' + quote(b.key) + ', ' + quote(rendered.text) + ')\n')
+    m.body.raw('const ' + sql + ' = defineQuery(' + quote(b.key) + ', ' + quote(rendered.text) + (b.writes ? ', true' : '') + ')\n')
     setup = '  const q = ' + sql + '\n'
     args = '[' + rendered.params.map((name) => bindExpr(env, m, st, typing, content, b, proofs, name)).join(', ') + ']'
   }

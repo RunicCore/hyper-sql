@@ -1,0 +1,1 @@
+src/query.sql: HSQL3021: second @write annotation: keep only one

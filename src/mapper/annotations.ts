@@ -9,6 +9,7 @@ import type { AnnotationProblem } from './problems.ts'
 
 export interface NameAnnotation { readonly kind: 'name'; readonly at: Place; readonly name: string }
 export interface ResultAnnotation { readonly kind: 'result'; readonly at: Place; readonly result: 'one' | 'many' | 'exec' }
+export interface WriteAnnotation { readonly kind: 'write'; readonly at: Place }
 // @param or @col: the TS text `type` is mapped verbatim, so tsc checks it at the annotation.
 export interface DeclareAnnotation {
   readonly kind: 'declare'
@@ -22,7 +23,7 @@ export interface ImportAnnotation { readonly kind: 'import'; readonly at: Place;
 // With `check`, the annotation is `T check f from path`: `f` is the function in that module that proves a JSON value is a `T` (the
 // run time calls it on each read and bind, spec #runtime, Fits (5)); it is never set without `from`.
 export interface TypeAnnotation { readonly kind: 'type'; readonly at: Place; readonly type: Place; readonly from: Place | undefined; readonly check: Place | undefined }
-export type Annotation = NameAnnotation | ResultAnnotation | DeclareAnnotation | ImportAnnotation | TypeAnnotation
+export type Annotation = NameAnnotation | ResultAnnotation | WriteAnnotation | DeclareAnnotation | ImportAnnotation | TypeAnnotation
 
 export type AnnotationRead =
   | { readonly kind: 'plain' } // an ordinary comment
@@ -37,6 +38,7 @@ const USAGE = {
   one: '-- @one',
   many: '-- @many',
   exec: '-- @exec',
+  write: '-- @write',
   param: '-- @param name: T',
   col: '-- @col name: T',
   import: "-- @import { A } from './x.ts'",
@@ -54,7 +56,7 @@ export function tagOf(n: Annotation): string {
   switch (n.kind) {
     case 'result': return n.result
     case 'declare': return n.target
-    case 'name': case 'import': case 'type': return n.kind
+    case 'name': case 'write': case 'import': case 'type': return n.kind
     default: return assertNever(n)
   }
 }
@@ -85,6 +87,7 @@ export function readAnnotation(comment: Token): AnnotationRead {
   switch (tag) {
     case 'name': return NAME.test(text) ? { kind: 'annotation', annotation: { kind: 'name', at, name: text } } : form
     case 'one': case 'many': case 'exec': return text === '' ? { kind: 'annotation', annotation: { kind: 'result', at, result: tag } } : form
+    case 'write': return text === '' ? { kind: 'annotation', annotation: { kind: 'write', at } } : form
     case 'param': case 'col': {
       const m = DECLARE.exec(text)
       const name = m === null ? undefined : m[1]
