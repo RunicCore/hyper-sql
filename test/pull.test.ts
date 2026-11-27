@@ -367,7 +367,11 @@ export const sqliteRows: readonly SqliteRow[] = [
       const ext = emit(host, options, COVERS_ALL, '/p', GEN_IMPORT_EXTENSIONLESS)
       if (ext.kind !== 'written') return 'extensionless emit refused: ' + ext.lines.join('; ')
       const extQuery = files.get('/p/src/by-id.sql.gen.ts') ?? ''
-      return same('extensionless result', [ext.files, ext.removed, files.has('/p/src/schema.sql.gen.ts'), files.has('/p/src/schema.sql.gen'), files.has('/p/src/gone2.sql.gen.ts')], [2, 1, true, false, false])
+      let repeatWrites = 0
+      const countingHost = { ...host, writeText: (path: string, text: string) => { repeatWrites++; host.writeText(path, text) } }
+      const repeat = emit(countingHost, options, COVERS_ALL, '/p', GEN_IMPORT_EXTENSIONLESS)
+      if (repeat.kind !== 'written') return 'repeat emit refused: ' + repeat.lines.join('; ')
+      return same('extensionless result', [ext.files, ext.removed, files.has('/p/src/schema.sql.gen.ts'), files.has('/p/src/schema.sql.gen'), files.has('/p/src/gone2.sql.gen.ts'), repeatWrites], [2, 1, true, false, false, 0])
         ?? same('extensionless import', [extQuery.includes("from './schema.sql.gen'"), extQuery.includes("from './schema.sql.gen.ts'")], [true, false])
     },
   },

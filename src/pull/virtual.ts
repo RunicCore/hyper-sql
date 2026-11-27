@@ -80,8 +80,10 @@ export function emit(host: Door & Pick<Host, 'writeText' | 'remove'>, options: M
     if (content === undefined) continue
     const header = genHeader(file.slice(file.lastIndexOf('/') + 1))
     const generated = transformFile(host, opened.project, file, content)
-    host.writeText(file + GEN_SUFFIX, header + generated.text)
-    spans.set(file + GEN_SUFFIX, shiftSpans(generated.mappings, header.length))
+    const outPath = file + GEN_SUFFIX
+    const outText = header + generated.text
+    if (host.readText(outPath) !== outText) host.writeText(outPath, outText)
+    spans.set(outPath, shiftSpans(generated.mappings, header.length))
   }
   let removed = 0
   for (const path of filesEndingWith(host, dir, '.sql' + GEN_SUFFIX)) {
