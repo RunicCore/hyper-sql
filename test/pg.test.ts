@@ -408,7 +408,7 @@ async function live(env: LiveEnv, body: (session: Session) => Promise<string | u
   }
 }
 
-const PG_OPTIONS: MapperOptions = { dialect: 'postgres', schema: 'db/schema.sql', lock: 'sql.lock', sqliteStrict: true, types: DEFAULT_TYPES }
+const PG_OPTIONS: MapperOptions = { dialect: 'postgres', schema: 'db/schema.sql', lock: 'sql.lock', sqliteStrict: true, types: DEFAULT_TYPES, columnCase: 'preserve' }
 
 // A Host over the files of `mem` with the server of `env` as its socket, and DATABASE_URL as `url` (none: the pull has no server to ask).
 function serverHost(env: LiveEnv, mem: Host, url: string | undefined): Host {

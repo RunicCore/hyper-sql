@@ -58,7 +58,7 @@ export function memoryHost(files: Map<string, string>, open: (() => SqliteDataba
   }
 }
 
-const OPTIONS: MapperOptions = { dialect: 'sqlite', schema: 'db/schema.sql', lock: 'sql.lock', sqliteStrict: true, types: DEFAULT_TYPES }
+const OPTIONS: MapperOptions = { dialect: 'sqlite', schema: 'db/schema.sql', lock: 'sql.lock', sqliteStrict: true, types: DEFAULT_TYPES, columnCase: 'preserve' }
 
 // A lock with every form of the format: a statement of one form with no flags, a statement with flag forms, a column with
 // no origin, a statement with typed params.

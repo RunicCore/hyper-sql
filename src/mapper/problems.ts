@@ -13,7 +13,7 @@ export function coded(code: number, text: string): string {
   return errorCode(code) + ': ' + text
 }
 
-export type OptionProblemKind = 'notObject' | 'dialect' | 'schema' | 'lock' | 'types' | 'sqliteStrict' | 'unknown'
+export type OptionProblemKind = 'notObject' | 'dialect' | 'schema' | 'lock' | 'types' | 'sqliteStrict' | 'columnCase' | 'unknown'
 
 export interface OptionProblem {
   readonly path: readonly string[]
@@ -26,8 +26,9 @@ const optionMessages: { readonly [K in OptionProblemKind]: { readonly code: numb
   dialect: { code: 9002, text: 'dialect is required and must be "sqlite" or "postgres"' },
   schema: { code: 9003, text: 'schema must be a file path, for example "db/schema.sql"' },
   lock: { code: 9004, text: 'lock must be a file path, for example "sql.lock"' },
-  unknown: { code: 9005, text: 'unknown option: the options are dialect, schema, lock, sqliteStrict and types' },
+  unknown: { code: 9005, text: 'unknown option: the options are dialect, schema, lock, sqliteStrict, columnCase and types' },
   sqliteStrict: { code: 9007, text: 'sqliteStrict must be true or false: false lets the SQLite pull accept a table that is not STRICT' },
+  columnCase: { code: 9008, text: 'columnCase must be "preserve" or "camel": "camel" turns snake_case output column names into camelCase' },
   types: { code: 9006, text: 'types must be an object that sets int8 to "bigint" or "number" and timestamp to "string" or "Date", for example { "int8": "number", "timestamp": "Date" }' },
 }
 

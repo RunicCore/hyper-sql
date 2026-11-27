@@ -153,6 +153,7 @@ const ERROR_TITLES = new Map([
   ['option-not-object', 'Options is not an object'],
   ['option-schema', 'Invalid schema path option'],
   ['option-sqlite-strict', 'Invalid sqliteStrict option'],
+  ['option-column-case', 'Invalid columnCase option'],
   ['option-types', 'Invalid types option'],
   ['option-unknown', 'Unknown option key'],
   ['lock-missing', 'Missing sql.lock'],

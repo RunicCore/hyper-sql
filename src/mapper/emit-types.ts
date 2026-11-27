@@ -4,7 +4,7 @@
 // at its place, with `unknown` where its type would stand, so a finding gives one error and no second one. Pure.
 import type { DeclareAnnotation, ImportAnnotation } from './annotations.ts'
 import type { LockTable, LockTableColumn } from './lock.ts'
-import { annotationMessage, annotateMessage } from './problems.ts'
+import { annotationMessage, annotateMessage, typingMessage } from './problems.ts'
 import type { OutCol } from './items.ts'
 import type { ParamOut } from './params.ts'
 import type { FlagOut, SortOut } from './parts.ts'
@@ -20,10 +20,42 @@ import type { MappedOutput } from './spans.ts'
 import { jsonColumnType } from './reads.ts'
 import { conversionsOf, holdsJson, tsOfDbType } from './typemap.ts'
 
-// What the emitter needs of a project: the typing context, and the interface name of each table (by folded name).
+export type ColumnCase = 'preserve' | 'camel'
+
+// What the emitter needs of a project: the typing context, the interface name of each table (by folded name), and row column casing.
 export interface EmitCtx extends TypeCtx {
   readonly names: ReadonlyMap<string, string>
   readonly annotations: readonly ColumnAnnotation[] // the `-- @type` annotations of schema.sql, which the reads and binds of a query function follow
+  readonly columnCase: ColumnCase
+}
+
+// Converts a SQL output column name to the Row interface property name under `columnCase`.
+export function columnPropName(columnCase: ColumnCase, name: string): string {
+  if (columnCase === 'preserve') return name
+  let i = 0
+  while (i < name.length && name.charAt(i) === '_') i++
+  if (i === name.length) return name
+  let out = name.slice(0, i)
+  let upper = false
+  for (; i < name.length; i++) {
+    const ch = name.charAt(i)
+    if (ch === '_') {
+      let j = i
+      while (j < name.length && name.charAt(j) === '_') j++
+      if (j === name.length) {
+        out += name.slice(i)
+        break
+      }
+      upper = true
+      i = j - 1
+    } else if (upper) {
+      out += ch.toUpperCase()
+      upper = false
+    } else {
+      out += ch
+    }
+  }
+  return out
 }
 
 // Names that a table interface may not take: the module reads them (Date through the types option).
@@ -35,7 +67,7 @@ export function pascal(name: string): string {
   return /^[0-9]/.test(joined) ? '_' + joined : joined
 }
 
-export function emitCtx(base: TypeCtx, annotations: readonly ColumnAnnotation[]): EmitCtx {
+export function emitCtx(base: TypeCtx, annotations: readonly ColumnAnnotation[], columnCase: ColumnCase = 'preserve'): EmitCtx {
   const used = new Set<string>(TAKEN)
   const names = new Map<string, string>()
   for (const t of base.tables) {
@@ -44,7 +76,7 @@ export function emitCtx(base: TypeCtx, annotations: readonly ColumnAnnotation[])
     used.add(n)
     names.set(fold(t.name), n)
   }
-  return { ...base, names, annotations }
+  return { ...base, names, annotations, columnCase }
 }
 
 function tableOf(ctx: TypeCtx, table: string): LockTable | undefined {
@@ -95,11 +127,11 @@ export function importLines(m: VirtualModule, imports: readonly ImportAnnotation
 }
 
 // One member of a Row: the key is the word that names the column when the SQL has one (so go-to-definition and rename work on it), else an atom over the whole select item.
-function rowMember(ctx: EmitCtx, m: VirtualModule, col: OutCol, annotations: readonly DeclareAnnotation[], problems: Finding[]): void {
+function rowMember(ctx: EmitCtx, m: VirtualModule, col: OutCol, prop: string, annotations: readonly DeclareAnnotation[], problems: Finding[]): void {
   const annotation = annotationOf(annotations, col.name)
   m.body.raw('  ')
-  if (col.ref === undefined) m.body.atom(propName(col.name), col.at)
-  else m.body.name(propName(col.name), col.ref)
+  if (col.ref === undefined) m.body.atom(propName(prop), col.at)
+  else m.body.name(propName(prop), col.ref)
   m.body.raw(': ')
   if (col.type.kind === 'annotate') {
     if (annotation === undefined) {
@@ -119,23 +151,41 @@ function rowMember(ctx: EmitCtx, m: VirtualModule, col: OutCol, annotations: rea
   m.body.raw('\n')
 }
 
-// The columns of a form that get a Row member, each with its place in the result row. A column name that an earlier column
-// has is left out: the duplicate is already a finding, and a second member would be a second error.
-export function rowMembers(cols: readonly OutCol[]): readonly { readonly col: OutCol; readonly index: number }[] {
-  const seen = new Set<string>()
-  const out: { readonly col: OutCol; readonly index: number }[] = []
+export interface RowMember {
+  readonly col: OutCol
+  readonly index: number
+  readonly prop: string
+}
+
+// The columns of a form that get a Row member, each with its place in the result row and its TS property name.
+// A SQL duplicate is already a finding in items.ts; a distinct SQL column that collides after columnCase mapping is returned in `collisions`.
+export function rowMembers(columnCase: ColumnCase, cols: readonly OutCol[]): { readonly members: readonly RowMember[]; readonly collisions: readonly { readonly col: OutCol; readonly prop: string }[] } {
+  const seenSql = new Set<string>()
+  const seenProp = new Set<string>()
+  const members: RowMember[] = []
+  const collisions: { readonly col: OutCol; readonly prop: string }[] = []
   cols.forEach((col, index) => {
-    if (col.name === '' || seen.has(fold(col.name))) return
-    seen.add(fold(col.name))
-    out.push({ col, index })
+    if (col.name === '') return
+    const folded = fold(col.name)
+    if (seenSql.has(folded)) return
+    seenSql.add(folded)
+    const prop = columnPropName(columnCase, col.name)
+    if (seenProp.has(prop)) {
+      collisions.push({ col, prop })
+      return
+    }
+    seenProp.add(prop)
+    members.push({ col, index, prop })
   })
-  return out
+  return { members, collisions }
 }
 
 // `export interface name { .. }` over the output columns of one form.
 export function rowInterface(ctx: EmitCtx, m: VirtualModule, name: string, cols: readonly OutCol[], annotations: readonly DeclareAnnotation[], problems: Finding[]): void {
+  const { members, collisions } = rowMembers(ctx.columnCase, cols)
+  for (const c of collisions) problems.push({ at: c.col.at, message: typingMessage({ kind: 'duplicate', name: c.prop }) })
   m.body.raw('export interface ' + name + ' {\n')
-  for (const { col } of rowMembers(cols)) rowMember(ctx, m, col, annotations, problems)
+  for (const { col, prop } of members) rowMember(ctx, m, col, prop, annotations, problems)
   m.body.raw('}\n')
 }
 

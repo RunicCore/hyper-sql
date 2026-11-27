@@ -208,7 +208,7 @@ function unreadFindings(env: QueryEnv, st: Statement, content: string, typing: S
 }
 
 function readFindings(env: QueryEnv, st: Statement, content: string, cols: readonly OutCol[], add: (f: Finding) => void): void {
-  for (const { col } of rowMembers(cols)) {
+  for (const { col } of rowMembers(env.emit.columnCase, cols).members) {
     if (col.type.kind === 'typed' && readOf(env.emit, col, textOfAnnotation(content, annotationOf(st.cols, col.name))).kind === 'unreadable') add(annotationFinding(col.at, { kind: 'noRead', target: 'col', name: col.name }))
   }
 }
@@ -304,7 +304,7 @@ function jsonCheck(m: VirtualModule, env: QueryEnv, fileName: string, check: Jso
 // reads `r` (every column is unreadable), so that a loop over the rows does not bind a name that nothing uses.
 function rowLiteral(m: VirtualModule, env: QueryEnv, st: Statement, content: string, b: BodyOf, proofs: Map<string, Proof>, form: BodyOf['forms'][number], indent: string): { readonly text: string; readonly readsRow: boolean } {
   let readsRow = false
-  const members = rowMembers(form.cols).map(({ col, index }) => {
+  const members = rowMembers(env.emit.columnCase, form.cols).members.map(({ col, index, prop }) => {
     const annotation = annotationOf(st.cols, col.name)
     const spec = readOf(env.emit, col, textOfAnnotation(content, annotation))
     let value: string
@@ -346,11 +346,11 @@ function rowLiteral(m: VirtualModule, env: QueryEnv, st: Statement, content: str
         }
         default: return assertNever(spec)
       }
-      const member = form.name + '[' + quote(col.name) + ']'
+      const member = form.name + '[' + quote(prop) + ']'
       value = (call ?? f + '(r[' + String(index) + '], q, ' + quote(col.name) + extra + ')') + (own === undefined ? '' : ' as ' + member)
       if (own !== undefined) addProof(proofs, { check: 'Proves', value: member, own, at: annotation === undefined ? col.at : annotation.type })
     }
-    return indent + '  ' + propName(col.name) + ': ' + value + ',\n'
+    return indent + '  ' + propName(prop) + ': ' + value + ',\n'
   })
   return { text: '{\n' + members.join('') + indent + '}', readsRow }
 }
