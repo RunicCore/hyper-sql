@@ -1,0 +1,1 @@
+tsconfig.json: columnCase: HSQL9008: columnCase must be "preserve" or "camel": "camel" turns snake_case output column names into camelCase

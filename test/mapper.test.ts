@@ -450,13 +450,14 @@ const Q_PG_ARRAYS = '-- @name plain\nSELECT tags FROM users\n-- @name narrowed\n
 export const rows: readonly Row[] = [
   {
     name: 'a bad option gives optionDiagnostics, one for each wrong option, and still an identity',
-    cases: [{ ...base, options: { dialect: 'oracle', schema: 3, color: 'red', sqliteStrict: 'no', types: { int8: 'text' } } }],
+    cases: [{ ...base, options: { dialect: 'oracle', schema: 3, color: 'red', sqliteStrict: 'no', columnCase: 'snake', types: { int8: 'text' } } }],
     check: ([o]) =>
       expectJson('optionDiagnostics', get(o?.open, 'optionDiagnostics'), [
         optionProblem('dialect', ['dialect']),
         optionProblem('schema', ['schema']),
         optionProblem('types', ['types']),
         optionProblem('sqliteStrict', ['sqliteStrict']),
+        optionProblem('columnCase', ['columnCase']),
         optionProblem('unknown', ['color']),
       ]) ?? (asString(get(o?.open, 'configIdentity')) === undefined ? 'no configIdentity' : undefined),
   },
@@ -1203,11 +1204,13 @@ export const rows: readonly Row[] = [
       expectJson('postgres', paramsText('SELECT 1 FROM users WHERE :x IS NULL', 'postgres', 'x:int4'), 'x: number?'),
   },
   {
-    name: 'colref IN (:a, :b) gives each parameter the column type; Postgres = ANY(:p) and SQLite IN (SELECT value FROM json_each(:p)) give a list',
+    name: 'colref IN (:a, :b) gives each parameter the column type; Postgres = ANY(:p), <> ALL(:p), != ALL(:p) and SQLite IN (SELECT value FROM json_each(:p)) give a list',
     cases: [],
     check: () =>
       expectJson('in', paramsText('SELECT 1 FROM users u WHERE u.id IN (:a, :b) AND u.name NOT IN (:c, 1, :d + 1)', 'sqlite', ''), "a: S.users['id'] | b: S.users['id'] | c: S.users['name'] | d: annotate(shape)") ??
       expectJson('any', paramsText('SELECT 1 FROM users u WHERE u.id = ANY(:ids)', 'postgres', 'ids:_int4'), "ids: S.users['id'][]") ??
+      expectJson('all <>', paramsText('SELECT 1 FROM users WHERE id <> ALL(:ids)', 'postgres', 'ids:_int4'), "ids: S.users['id'][]") ??
+      expectJson('all !=', paramsText('SELECT 1 FROM users u WHERE u.name != ALL(:names) AND u.id <> ALL(:ids)', 'postgres', 'names:_text, ids:_int4'), "names: S.users['name'][] | ids: S.users['id'][]") ??
       expectJson('json', paramsText('SELECT 1 FROM users u WHERE u.id IN (SELECT value FROM json_each(:ids))', 'sqlite', ''), "ids: S.users['id'][] json") ??
       expectJson('other json', paramsText('SELECT 1 FROM users u WHERE u.id IN (SELECT value FROM json_each(:ids) WHERE 1)', 'sqlite', ''), 'ids: annotate(shape)'),
   },
@@ -2017,6 +2020,118 @@ export const rows: readonly Row[] = [
       return expectJson('places', [[0, 1], [3, 1], [3, 9], [5, 1], [7, 1], [9, 1]].map(([start = 0, length = 0]) => originalPlace(spans, start, length)), [
         { start: 0, length: 0 }, { start: 1, length: 1 }, { start: 1, length: 2 }, { start: 3, length: 0 }, { start: 3, length: 2 }, { start: 5, length: 0 },
       ])
+    },
+  },
+  {
+    name: 'Query.writes is emitted at compile time for DML, CTE DML, SELECT FOR UPDATE/SHARE, and -- @write, while pure SELECT with write words in strings stays false; quantified ANY/SOME/ALL comparison operators type array params',
+    cases: [
+      pgCase(
+        [
+          '-- @name pureRead',
+          "SELECT id FROM users WHERE name <> 'DELETE FROM users' AND name < ALL(:namesA) AND name = SOME(:namesB)",
+          '-- @name lockRow',
+          'SELECT id FROM users WHERE id = :id FOR NO KEY UPDATE',
+          '-- @name lockShare',
+          'SELECT id FROM users WHERE id = :id FOR SHARE',
+          '-- @name nestedLock',
+          'SELECT id FROM (SELECT id FROM users WHERE id = :id FOR UPDATE SKIP LOCKED) t',
+          '-- @name annotatedWrite',
+          '-- @write',
+          'SELECT id FROM users WHERE id = :id',
+          '-- @name cteWrite',
+          '-- @many',
+          'WITH u AS (UPDATE users SET name = :name WHERE id = :id RETURNING id) SELECT id FROM u',
+          '-- @name dynamicWrite',
+          'UPDATE users SET /*if :name*/ name = :name, /*end*/ id = id WHERE id = :id',
+        ].join('\n'),
+        '/p/src/writes.sql',
+        [
+          ['src/writes.sql#pureRead', 0, { columns: [PG_ID], params: [{ name: 'namesA', type: '_text' }, { name: 'namesB', type: '_text' }] }],
+          ['src/writes.sql#lockRow', 1, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#lockShare', 2, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#nestedLock', 3, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#annotatedWrite', 4, { columns: [PG_ID], params: [{ name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#cteWrite', 5, { columns: [PG_ID], params: [{ name: 'name', type: 'text' }, { name: 'id', type: 'int8' }] }],
+          ['src/writes.sql#dynamicWrite', 6, { columns: [], params: [{ name: 'name', type: 'text' }, { name: 'id', type: 'int8' }] }],
+        ],
+      ),
+    ],
+    check: ([o]) => {
+      const defs = lines(o).filter((l) => l.startsWith('const sql_') || l.endsWith('], true)'))
+      const params = lines(o).filter((l) => l.startsWith('  namesA:') || l.startsWith('  namesB:'))
+      return expectJson('defs', defs, [
+        "const sql_pureRead = defineQuery('src/writes.sql#pureRead', 'SELECT id FROM users WHERE name <> \\'DELETE FROM users\\' AND name < ALL($1) AND name = SOME($2)')",
+        "const sql_lockRow = defineQuery('src/writes.sql#lockRow', 'SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE', true)",
+        "const sql_lockShare = defineQuery('src/writes.sql#lockShare', 'SELECT id FROM users WHERE id = $1 FOR SHARE', true)",
+        "const sql_nestedLock = defineQuery('src/writes.sql#nestedLock', 'SELECT id FROM (SELECT id FROM users WHERE id = $1 FOR UPDATE SKIP LOCKED) t', true)",
+        "const sql_annotatedWrite = defineQuery('src/writes.sql#annotatedWrite', 'SELECT id FROM users WHERE id = $1', true)",
+        "const sql_cteWrite = defineQuery('src/writes.sql#cteWrite', 'WITH u AS (UPDATE users SET name = $1 WHERE id = $2 RETURNING id) SELECT id FROM u', true)",
+        "const sql_dynamicWrite = defineForms('src/writes.sql#dynamicWrite', 'postgres', [",
+        '], true)',
+      ]) ?? expectJson('params', params, [
+        "  namesA: ReadonlyArray<NonNullable<S.Users['name']>>",
+        "  namesB: ReadonlyArray<NonNullable<S.Users['name']>>",
+      ])
+    },
+  },
+  {
+    name: 'columnCase "camel" maps snake_case output columns to camelCase in Row and decoder, preserves camelCase aliases and edge underscores, and reports mapped collisions',
+    cases: [
+      (() => {
+        const schema = 'CREATE TABLE items (user_id bigint NOT NULL, created_date text NOT NULL, _internal_id text NOT NULL, trailing_ text NOT NULL);\n'
+        const sql = [
+          '-- @name list',
+          'SELECT user_id, created_date, _internal_id, trailing_, created_date AS "wfError" FROM items',
+          '-- @name collide',
+          'SELECT user_id, created_date AS "userId" FROM items',
+        ].join('\n')
+        const stmts = readQueryFile(tokensOf(sql, 'postgres')).statements
+        const lock = lockOf(schema, 'postgres', 'items(user_id:int8!, created_date:text!, _internal_id:text!, trailing_:text!)', {
+          'src/camel.sql#list': {
+            hash: sqlHash(HASH_HOST, stmts[0]?.tokens ?? []),
+            columns: [
+              { name: 'user_id', table: 'items', column: 'user_id', type: 'int8' },
+              { name: 'created_date', table: 'items', column: 'created_date', type: 'text' },
+              { name: '_internal_id', table: 'items', column: '_internal_id', type: 'text' },
+              { name: 'trailing_', table: 'items', column: 'trailing_', type: 'text' },
+              { name: 'wfError', table: 'items', column: 'created_date', type: 'text' },
+            ],
+            params: [],
+          },
+          'src/camel.sql#collide': {
+            hash: sqlHash(HASH_HOST, stmts[1]?.tokens ?? []),
+            columns: [
+              { name: 'user_id', table: 'items', column: 'user_id', type: 'int8' },
+              { name: 'userId', table: 'items', column: 'created_date', type: 'text' },
+            ],
+            params: [],
+          },
+        })
+        return {
+          ...base,
+          options: { ...PG_OPTIONS, columnCase: 'camel' },
+          files: { '/p/db/schema.sql': schema, '/p/sql.lock': lock },
+          transform: { fileName: '/p/src/camel.sql', content: sql },
+        }
+      })(),
+    ],
+    check: ([o]) => {
+      const full = lines(o).join('\n')
+      const listProps = lines(o).filter((l) => /^\s+(userId|createdDate|_internalId|trailing_|wfError):/.test(l))
+      return expectJson('mapped props in Row and decoder', listProps, [
+        "  userId: S.Items['user_id']",
+        "  createdDate: S.Items['created_date']",
+        "  _internalId: S.Items['_internal_id']",
+        "  trailing_: S.Items['trailing_']",
+        "  wfError: S.Items['created_date']",
+        "    userId: bigint(r[0], q, 'user_id'),",
+        "    createdDate: text(r[1], q, 'created_date'),",
+        "    _internalId: text(r[2], q, '_internal_id'),",
+        "    trailing_: text(r[3], q, 'trailing_'),",
+        "    wfError: text(r[4], q, 'wfError'),",
+        "  userId: S.Items['user_id']",
+        "    userId: bigint(r[0], q, 'user_id'),",
+      ]) ?? (full.includes('HSQL5005: two output columns are named userId') ? undefined : 'missing HSQL5005 collision error in:\n' + full)
     },
   },
 ]

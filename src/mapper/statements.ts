@@ -4,13 +4,14 @@
 import { assertNever } from '../never.ts'
 import type { Token } from './lexer.ts'
 import { annotationFinding, readAnnotation, tagOf } from './annotations.ts'
-import type { DeclareAnnotation, ImportAnnotation, NameAnnotation, AnnotationRead, ResultAnnotation } from './annotations.ts'
+import type { DeclareAnnotation, ImportAnnotation, NameAnnotation, AnnotationRead, ResultAnnotation, WriteAnnotation } from './annotations.ts'
 import type { Finding } from './place.ts'
 
 export interface Statement {
   // The @name annotation, or undefined for the one statement of a file that has none (the file names it).
   readonly name: NameAnnotation | undefined
   readonly result: ResultAnnotation | undefined
+  readonly write: WriteAnnotation | undefined
   readonly params: readonly DeclareAnnotation[]
   readonly cols: readonly DeclareAnnotation[]
   // Every token of the statement, comments and marks included (the hash and the shape walk each take what they need).
@@ -27,13 +28,14 @@ export interface QueryFile {
 interface Draft {
   readonly name: NameAnnotation | undefined
   result: ResultAnnotation | undefined
+  write: WriteAnnotation | undefined
   readonly params: DeclareAnnotation[]
   readonly cols: DeclareAnnotation[]
   readonly tokens: Token[]
 }
 
 function draftOf(name: NameAnnotation | undefined): Draft {
-  return { name, result: undefined, params: [], cols: [], tokens: [] }
+  return { name, result: undefined, write: undefined, params: [], cols: [], tokens: [] }
 }
 
 export function readQueryFile(tokens: readonly Token[]): QueryFile {
@@ -67,6 +69,11 @@ export function readQueryFile(tokens: readonly Token[]): QueryFile {
           if (current === undefined) findings.push(annotationFinding(n.at, { kind: 'beforeName' }))
           else if (current.result !== undefined) findings.push(annotationFinding(n.at, { kind: 'secondResult' }))
           else current.result = n
+          break
+        case 'write':
+          if (current === undefined) findings.push(annotationFinding(n.at, { kind: 'beforeName' }))
+          else if (current.write !== undefined) findings.push(annotationFinding(n.at, { kind: 'secondWrite' }))
+          else current.write = n
           break
         case 'declare': {
           const own = current === undefined ? undefined : n.target === 'col' ? current.cols : current.params

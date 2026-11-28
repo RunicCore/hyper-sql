@@ -16,14 +16,16 @@ export class Forms {
   private readonly name: string
   private readonly dialect: Placeholders
   private readonly pieces: readonly Piece[]
+  private readonly writes: boolean
   private readonly switches: readonly Switch[]
   private readonly sorts: readonly SortOf[]
   private readonly made = new Map<string, Form>()
 
-  constructor(name: string, dialect: Placeholders, pieces: readonly Piece[]) {
+  constructor(name: string, dialect: Placeholders, pieces: readonly Piece[], writes = false) {
     this.name = name
     this.dialect = dialect
     this.pieces = pieces
+    this.writes = writes
     this.switches = switchesOf(pieces)
     this.sorts = sortsOf(pieces)
   }
@@ -50,12 +52,12 @@ export class Forms {
     const kept = this.made.get(key)
     if (kept !== undefined) return kept
     const rendered = renderSql(this.dialect, this.pieces, { values, flags, sorts })
-    const form: Form = { query: { name: this.name, text: rendered.text }, params: rendered.params }
+    const form: Form = { query: { name: this.name, text: rendered.text, writes: this.writes }, params: rendered.params }
     this.made.set(key, form)
     return form
   }
 }
 
-export function defineForms(name: string, dialect: Placeholders, pieces: readonly Piece[]): Forms {
-  return new Forms(name, dialect, pieces)
+export function defineForms(name: string, dialect: Placeholders, pieces: readonly Piece[], writes = false): Forms {
+  return new Forms(name, dialect, pieces, writes)
 }

@@ -13,6 +13,8 @@ import { staleFinding, sqlHash } from './hash.ts'
 import { ERROR_PREFIX, badLockMessage, noLockMessage, optionProblem, unclosedMessage } from './problems.ts'
 import type { OptionProblem } from './problems.ts'
 import { emitCtx, schemaModule } from './emit-types.ts'
+import type { ColumnCase } from './emit-types.ts'
+export type { ColumnCase }
 import { queryModule, unreadableQueryModule } from './emit-fn.ts'
 import type { QueryEnv } from './emit-fn.ts'
 import { readLock } from './lockfile.ts'
@@ -81,6 +83,7 @@ export interface MapperOptions {
   // The SQLite pull refuses a table that is not STRICT (the default); false accepts it.
   readonly sqliteStrict: boolean
   readonly types: TypeOptions
+  readonly columnCase: ColumnCase
 }
 
 export type OptionsResult =
@@ -89,6 +92,10 @@ export type OptionsResult =
 
 function asDialect(v: unknown): Dialect | undefined {
   return v === 'sqlite' || v === 'postgres' ? v : undefined
+}
+
+function asColumnCase(v: unknown): ColumnCase | undefined {
+  return v === 'preserve' || v === 'camel' ? v : undefined
 }
 
 // An absent option takes the fallback; a present one must be a non-empty string.
@@ -123,13 +130,15 @@ export function parseOptions(raw: unknown): OptionsResult {
   if (types === undefined) problems.push(optionProblem('types', ['types']))
   const sqliteStrict = field(o, 'sqliteStrict') ?? true
   if (typeof sqliteStrict !== 'boolean') problems.push(optionProblem('sqliteStrict', ['sqliteStrict']))
+  const columnCase = asColumnCase(field(o, 'columnCase') ?? 'preserve')
+  if (columnCase === undefined) problems.push(optionProblem('columnCase', ['columnCase']))
   for (const key of Object.keys(o)) {
-    if (key !== 'dialect' && key !== 'schema' && key !== 'lock' && key !== 'types' && key !== 'sqliteStrict') problems.push(optionProblem('unknown', [key]))
+    if (key !== 'dialect' && key !== 'schema' && key !== 'lock' && key !== 'types' && key !== 'sqliteStrict' && key !== 'columnCase') problems.push(optionProblem('unknown', [key]))
   }
-  if (problems.length > 0 || dialect === undefined || schema === undefined || lock === undefined || types === undefined || typeof sqliteStrict !== 'boolean') {
+  if (problems.length > 0 || dialect === undefined || schema === undefined || lock === undefined || types === undefined || typeof sqliteStrict !== 'boolean' || columnCase === undefined) {
     return { kind: 'bad', problems }
   }
-  return { kind: 'ok', options: { dialect, schema, lock, sqliteStrict, types } }
+  return { kind: 'ok', options: { dialect, schema, lock, sqliteStrict, types, columnCase } }
 }
 
 // ---- projects and transform
@@ -181,7 +190,7 @@ export function loadProject(host: Pick<MapperHost, 'readText'>, options: MapperO
 
 // The project of a lock that was read: what loadProject gives for a lock that is a lock, and what a caller that has already read and checked the lock (openProject) gives.
 export function readyProject(options: MapperOptions, configDir: string, schemaSuffix: string, lock: Lock, schemaText: string | undefined): ReadyProject {
-  const emit = emitCtx({ dialect: options.dialect, types: typeMapOf(options.types, lock.types), tables: lock.tables }, schemaText === undefined ? [] : schemaAnnotations(schemaText, options.dialect))
+  const emit = emitCtx({ dialect: options.dialect, types: typeMapOf(options.types, lock.types), tables: lock.tables }, schemaText === undefined ? [] : schemaAnnotations(schemaText, options.dialect), options.columnCase)
   return { kind: 'ready', schemaHash: lock.schemaHash, env: { emit, statements: lock.statements, configDir, schemaPath: resolvePath(configDir, options.schema), schemaSuffix } }
 }
 

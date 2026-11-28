@@ -18,8 +18,8 @@ export async function program(db: PgDb): Promise<string[]> {
   await addSeat(db, { flight: 'KX101', seat: '3B', cabin: 'premium', upgradeTo: null })
   await addSeat(db, { flight: 'KX101', seat: '12C', cabin: 'economy', upgradeTo: 'premium' })
   const out = [await attempt(() => seatsIn(db, { flight: 'KX101', cabin: 'premium' }))]
-  await db.all({ name: 'label', text: "ALTER TYPE cabin ADD VALUE 'first'" }, [])
-  await db.run({ name: 'first', text: "INSERT INTO seats (flight, seat, cabin, upgrade_to) VALUES ('KX101', '14D', 'economy', 'first')" }, [])
+  await db.all({ name: 'label', text: "ALTER TYPE cabin ADD VALUE 'first'", writes: true }, [])
+  await db.run({ name: 'first', text: "INSERT INTO seats (flight, seat, cabin, upgrade_to) VALUES ('KX101', '14D', 'economy', 'first')", writes: true }, [])
   out.push(await attempt(() => seatsIn(db, { flight: 'KX101', cabin: 'economy' })))
   return out
 }

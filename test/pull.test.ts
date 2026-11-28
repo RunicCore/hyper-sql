@@ -19,7 +19,7 @@ import { checkLock, pullSqlite } from '../src/pull/pull.ts'
 import { fakeSha256 } from './fake-sha.ts'
 import { memoryFiles } from '../playground/src/files.ts'
 import { prepareStatement } from '../src/pull/prepare.ts'
-import { moduleOfFile } from '../src/pull/virtual.ts'
+import { GEN_IMPORT_EXTENSIONLESS, emit, genHeader, moduleOfFile } from '../src/pull/virtual.ts'
 import type { Opened } from '../src/pull/virtual.ts'
 import type { Prepared } from '../src/pull/prepare.ts'
 import { readTables } from '../src/pull/tables.ts'
@@ -58,7 +58,7 @@ export function memoryHost(files: Map<string, string>, open: (() => SqliteDataba
   }
 }
 
-const OPTIONS: MapperOptions = { dialect: 'sqlite', schema: 'db/schema.sql', lock: 'sql.lock', sqliteStrict: true, types: DEFAULT_TYPES }
+const OPTIONS: MapperOptions = { dialect: 'sqlite', schema: 'db/schema.sql', lock: 'sql.lock', sqliteStrict: true, types: DEFAULT_TYPES, columnCase: 'preserve' }
 
 // A lock with every form of the format: a statement of one form with no flags, a statement with flag forms, a column with
 // no origin, a statement with typed params.
@@ -108,10 +108,10 @@ export const rows: readonly Row[] = [
     },
   },
   {
-    name: 'the command line is pull, with --check and -p; any other form is a usage error with exit code 2',
+    name: 'the command line is pull [--check] or emit [--extensionless] with -p; any other form is a usage error with exit code 2',
     check: () => {
-      const host = memoryHost(new Map(), undefined)
-      const wrong: string[][] = [[], ['push'], ['pull', '--chek'], ['pull', '-p'], ['pull', 'x']]
+      const host = memoryHost(new Map([['/p/tsconfig.json', '{ "contentMappers": [{ "package": "@exprtlabs/hyper-sql", "options": { "dialect": "sqlite" } }] }']]), undefined)
+      const wrong: string[][] = [[], ['push'], ['pull', '--chek'], ['pull', '--extensionless'], ['emit', '--check'], ['pull', '-p'], ['pull', 'x']]
       const refusal = (argv: string[]): unknown => {
         const p = plan(host, argv, '/p')
         return p.kind === 'refused' ? p.result : 'go'
@@ -120,7 +120,14 @@ export const rows: readonly Row[] = [
         const p = plan(host, argv, '/p')
         return p.kind === 'refused' ? p.result.code : 0
       })
-      return same('codes', codes, [2, 2, 2, 2, 2]) ?? same('no tsconfig', refusal(['pull', '--check', '-p', 'a/tsconfig.json']), { code: 1, out: NONE, err: ['a/tsconfig.json not found: run from the project folder, or pass -p tsconfig.json'] })
+      const emitPlan = (argv: string[]): unknown => {
+        const p = plan(host, argv, '/p')
+        return p.kind === 'go' ? p.command : p.result
+      }
+      return same('codes', codes, [2, 2, 2, 2, 2, 2, 2])
+        ?? same('emit default', emitPlan(['emit']), { kind: 'emit', tsconfig: 'tsconfig.json', extensionless: false })
+        ?? same('emit extensionless', emitPlan(['emit', '--extensionless']), { kind: 'emit', tsconfig: 'tsconfig.json', extensionless: true })
+        ?? same('no tsconfig', refusal(['pull', '--check', '-p', 'a/tsconfig.json']), { code: 1, out: NONE, err: ['a/tsconfig.json not found: run from the project folder, or pass -p tsconfig.json'] })
     },
   },
   {
@@ -337,6 +344,35 @@ export const sqliteRows: readonly SqliteRow[] = [
       lines.push(stale())
       const message = ': ' + STALE_MESSAGE
       return same('stale lines', lines, [NONE, NONE, ['src/top-authors.sql:1:1' + message], ['src/new.sql:1:1' + message], ['db/schema.sql:1:1' + message]])
+    },
+  },
+  {
+    name: 'emit writes *.sql.gen.ts with ./schema.sql.gen.ts by default, and ./schema.sql.gen with extensionless while still writing and cleaning *.sql.gen.ts',
+    check: (open) => {
+      const options: MapperOptions = { ...OPTIONS, schema: 'src/schema.sql' }
+      const files = project(new Map([
+        ['/p/src/schema.sql', SAMPLE_SCHEMA],
+        ['/p/src/by-id.sql', '-- @one\nSELECT id, name FROM users WHERE id = :id'],
+        ['/p/src/gone.sql.gen.ts', genHeader('gone.sql') + 'export {}\n'],
+      ]))
+      const host = memoryHost(files, open)
+      pullSqlite(host, options, COVERS_ALL, '/p')
+      const def = emit(host, options, COVERS_ALL, '/p')
+      if (def.kind !== 'written') return 'default emit refused: ' + def.lines.join('; ')
+      const defQuery = files.get('/p/src/by-id.sql.gen.ts') ?? ''
+      const defCheck = same('default result', [def.files, def.removed, files.has('/p/src/schema.sql.gen.ts'), files.has('/p/src/gone.sql.gen.ts')], [2, 1, true, false])
+        ?? same('default import', defQuery.includes("from './schema.sql.gen.ts'"), true)
+      if (defCheck !== undefined) return defCheck
+      files.set('/p/src/gone2.sql.gen.ts', genHeader('gone2.sql') + 'export {}\n')
+      const ext = emit(host, options, COVERS_ALL, '/p', GEN_IMPORT_EXTENSIONLESS)
+      if (ext.kind !== 'written') return 'extensionless emit refused: ' + ext.lines.join('; ')
+      const extQuery = files.get('/p/src/by-id.sql.gen.ts') ?? ''
+      let repeatWrites = 0
+      const countingHost = { ...host, writeText: (path: string, text: string) => { repeatWrites++; host.writeText(path, text) } }
+      const repeat = emit(countingHost, options, COVERS_ALL, '/p', GEN_IMPORT_EXTENSIONLESS)
+      if (repeat.kind !== 'written') return 'repeat emit refused: ' + repeat.lines.join('; ')
+      return same('extensionless result', [ext.files, ext.removed, files.has('/p/src/schema.sql.gen.ts'), files.has('/p/src/schema.sql.gen'), files.has('/p/src/gone2.sql.gen.ts'), repeatWrites], [2, 1, true, false, false, 0])
+        ?? same('extensionless import', [extQuery.includes("from './schema.sql.gen'"), extQuery.includes("from './schema.sql.gen.ts'")], [true, false])
     },
   },
 ]

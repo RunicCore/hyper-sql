@@ -565,6 +565,26 @@ Fix: Pass the elements as a text array and cast in SQL: `:tags::text[]::jsonb[]`
 
 Example: [examples/errors/annotation-no-read-param](../../../examples/errors/annotation-no-read-param/README.md)
 
+## HSQL3021 — annotation-second-write
+
+Message: `HSQL3021: second @write annotation: keep only one`
+
+Example output: `src/query.sql: HSQL3021: second @write annotation: keep only one`
+
+File: `src/query.sql`
+
+```sql
+-- @write
+-- @write
+SELECT title FROM books WHERE isbn = :isbn
+```
+
+A statement can only have one `-- @write` annotation, but this query specifies two.
+
+Fix: Remove the duplicate `-- @write` annotation and keep only one.
+
+Example: [examples/errors/annotation-second-write](../../../examples/errors/annotation-second-write/README.md)
+
 ## HSQL4001 — shape-unbalanced
 
 Message: `HSQL4001: bracket ( has no match: add the matching bracket`
@@ -1696,9 +1716,9 @@ Example: [examples/errors/option-lock](../../../examples/errors/option-lock/READ
 
 ## HSQL9005 — option-unknown
 
-Message: `HSQL9005: unknown option: the options are dialect, schema, lock, sqliteStrict and types`
+Message: `HSQL9005: unknown option: the options are dialect, schema, lock, sqliteStrict, columnCase and types`
 
-Example output: `tsconfig.json: journal: HSQL9005: unknown option: the options are dialect, schema, lock, sqliteStrict and types`
+Example output: `tsconfig.json: journal: HSQL9005: unknown option: the options are dialect, schema, lock, sqliteStrict, columnCase and types`
 
 File: `tsconfig.json`
 
@@ -1710,7 +1730,7 @@ File: `tsconfig.json`
 }
 ```
 
-The `options` object includes an unrecognized key (`"journal"`). hyper-sql only accepts `dialect`, `schema`, `lock`, `sqliteStrict`, and `types`.
+The `options` object includes an unrecognized key (`"journal"`). hyper-sql only accepts `dialect`, `schema`, `lock`, `sqliteStrict`, `columnCase`, and `types`.
 
 Fix: Remove `"journal"` or fix its spelling to one of the supported option names.
 
@@ -1759,4 +1779,26 @@ The `"sqliteStrict"` option is set to `"no"`, but it expects a boolean (`true` b
 Fix: Set `"sqliteStrict": false`, or remove the option to keep the default.
 
 Example: [examples/errors/option-sqlite-strict](../../../examples/errors/option-sqlite-strict/README.md)
+
+## HSQL9008 — option-column-case
+
+Message: `HSQL9008: columnCase must be "preserve" or "camel": "camel" turns snake_case output column names into camelCase`
+
+Example output: `tsconfig.json: columnCase: HSQL9008: columnCase must be "preserve" or "camel": "camel" turns snake_case output column names into camelCase`
+
+File: `tsconfig.json`
+
+```json
+{
+  "compilerOptions": { "target": "ES2022", "module": "NodeNext", "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "types": [] },
+  "contentMappers": [{ "package": "@exprtlabs/hyper-sql", "extensions": [".sql"], "options": { "dialect": "sqlite", "schema": "schema.sql", "columnCase": "snake" } }],
+  "include": ["main.ts", "src"]
+}
+```
+
+The `"columnCase"` option is set to `"snake"`, but it only accepts `"preserve"` (default) or `"camel"`.
+
+Fix: Set `"columnCase": "camel"`, or remove the option to keep database column names as-is.
+
+Example: [examples/errors/option-column-case](../../../examples/errors/option-column-case/README.md)
 

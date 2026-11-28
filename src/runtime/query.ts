@@ -2,6 +2,6 @@
 // start of the module, so a function sends the same text, and the adapter keeps one prepared statement for it.
 import type { Query } from './types.ts'
 
-export function defineQuery(name: string, text: string): Query {
-  return { name, text }
+export function defineQuery(name: string, text: string, writes = false): Query {
+  return { name, text, writes }
 }
