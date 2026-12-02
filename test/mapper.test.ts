@@ -1801,7 +1801,7 @@ export const rows: readonly Row[] = [
       '  id: S.Users[\'id\']',
       '  name: S.Users[\'name\']',
       '}',
-      "const sql_userByEmail = defineQuery('src/user-by-email.sql', 'SELECT id, name FROM users WHERE email = ?1')",
+      "const sql_userByEmail = defineQuery('src/user-by-email.sql', 'SELECT id, name FROM users WHERE email = ?1', false, false)",
       'export function userByEmail(db: SqlDb, p: UserByEmailParams): UserByEmailRow | undefined {',
       '  const q = sql_userByEmail',
       '  const r = db.one(q, [p.email])',
@@ -2133,6 +2133,35 @@ export const rows: readonly Row[] = [
         "    userId: bigint(r[0], q, 'user_id'),",
       ]) ?? (full.includes('HSQL5005: two output columns are named userId') ? undefined : 'missing HSQL5005 collision error in:\n' + full)
     },
+  },
+  {
+    name: 'SQLite queries emit readBigInts: false when no output column needs 64-bit bigint or ANY/scalar, and omit it when a column is @col bigint or ANY',
+    cases: [
+      (() => {
+        const schema = 'CREATE TABLE items (id INTEGER PRIMARY KEY, n INTEGER NOT NULL, raw ANY NOT NULL) STRICT;\n'
+        const sql = [
+          '-- @name fastRead',
+          'SELECT id, n FROM items WHERE id = :id',
+          '-- @name bigRead',
+          '-- @col n: bigint',
+          'SELECT id, n FROM items WHERE id = :id',
+          '-- @name anyRead',
+          'SELECT id, raw FROM items WHERE id = :id',
+        ].join('\n')
+        const stmts = queryFile(sql).statements
+        const lock = lockOf(schema, 'sqlite', 'items(id:INTEGER!=, n:INTEGER!, raw:ANY!)', {
+          'src/big.sql#fastRead': { hash: sqlHash(HASH_HOST, stmts[0]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
+          'src/big.sql#bigRead': { hash: sqlHash(HASH_HOST, stmts[1]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
+          'src/big.sql#anyRead': { hash: sqlHash(HASH_HOST, stmts[2]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'raw', table: 'items', column: 'raw', type: 'ANY' }] },
+        })
+        return { ...base, files: { '/p/db/schema.sql': schema, '/p/sql.lock': lock }, transform: { fileName: '/p/src/big.sql', content: sql } }
+      })(),
+    ],
+    check: ([o]) => expectJson('defs', lines(o).filter((l) => l.startsWith('const sql_')), [
+      "const sql_fastRead = defineQuery('src/big.sql#fastRead', 'SELECT id, n FROM items WHERE id = ?1', false, false)",
+      "const sql_bigRead = defineQuery('src/big.sql#bigRead', 'SELECT id, n FROM items WHERE id = ?1')",
+      "const sql_anyRead = defineQuery('src/big.sql#anyRead', 'SELECT id, raw FROM items WHERE id = ?1')",
+    ]),
   },
 ]
 

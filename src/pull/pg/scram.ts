@@ -13,6 +13,10 @@ import { saslInitialResponse, saslResponse } from './frames.ts'
 const MECHANISM = 'SCRAM-SHA-256'
 const GS2_HEADER = 'n,,' // no channel binding, no authorization identity
 const MAX_ITERATIONS = 1000000 // a server's count that costs minutes of hashing is refused (Postgres gives 4096 by default)
+const ENCODER = new TextEncoder()
+const DECODER = new TextDecoder()
+const CLIENT_KEY_BYTES = ENCODER.encode('Client Key')
+const SERVER_KEY_BYTES = ENCODER.encode('Server Key')
 
 export const ONLY_SCRAM_MESSAGE = 'Postgres: the server asks for another login method; hyper-sql speaks only SCRAM-SHA-256 (set password_encryption = scram-sha-256 and give the role a new password)'
 export const NON_ASCII_MESSAGE = 'Postgres: the password has characters outside ASCII; hyper-sql does not do SASLprep (RFC 4013), so SCRAM-SHA-256 takes an ASCII password only'
@@ -48,6 +52,8 @@ export function toBase64(bytes: Uint8Array): string {
   }
   return out
 }
+
+const GS2_B64 = toBase64(ENCODER.encode(GS2_HEADER))
 
 // A client nonce: 18 random bytes as base64, which is printable ASCII with no comma.
 export function newNonce(host: Pick<Host, 'randomBytes'>): string {
@@ -113,8 +119,8 @@ export class ScramLogin {
   onMessage(m: BackendMessage): ScramStep {
     switch (m.kind) {
       case 'authSasl': return this.offer(m.mechanisms)
-      case 'authSaslContinue': return this.serverFirst(new TextDecoder().decode(m.data))
-      case 'authSaslFinal': return this.serverFinal(new TextDecoder().decode(m.data))
+      case 'authSaslContinue': return this.serverFirst(DECODER.decode(m.data))
+      case 'authSaslFinal': return this.serverFinal(DECODER.decode(m.data))
       case 'authOk':
         if (this.phase.kind !== 'signed') return refuse(this.phase.kind === 'offer' ? ONLY_SCRAM_MESSAGE : 'SCRAM: the server ended the login with no signature')
         this.phase = { kind: 'authenticated' }
@@ -137,7 +143,7 @@ export class ScramLogin {
     if (!mechanisms.includes(MECHANISM)) return refuse(ONLY_SCRAM_MESSAGE)
     if (/[^\x00-\x7f]/.test(this.options.password)) return refuse(NON_ASCII_MESSAGE)
     this.phase = { kind: 'first' }
-    return { kind: 'send', bytes: saslInitialResponse(MECHANISM, new TextEncoder().encode(GS2_HEADER + this.bare)) }
+    return { kind: 'send', bytes: saslInitialResponse(MECHANISM, ENCODER.encode(GS2_HEADER + this.bare)) }
   }
 
   private serverFirst(text: string): ScramStep {
@@ -149,16 +155,16 @@ export class ScramLogin {
     if (nonce === undefined || !nonce.startsWith(this.options.nonce) || nonce.length === this.options.nonce.length || saltBytes === undefined || iterations < 1 || iterations > MAX_ITERATIONS || f.has('m')) {
       return refuse('SCRAM: bad server-first message')
     }
-    const password = new TextEncoder().encode(this.options.password)
+    const password = ENCODER.encode(this.options.password)
     const salted = hi(this.host, password, saltBytes, iterations)
-    const clientKey = hmacSha256(this.host, salted, new TextEncoder().encode('Client Key'))
-    const withoutProof = 'c=' + toBase64(new TextEncoder().encode(GS2_HEADER)) + ',r=' + nonce
-    const authMessage = new TextEncoder().encode(this.bare + ',' + text + ',' + withoutProof)
+    const clientKey = hmacSha256(this.host, salted, CLIENT_KEY_BYTES)
+    const withoutProof = 'c=' + GS2_B64 + ',r=' + nonce
+    const authMessage = ENCODER.encode(this.bare + ',' + text + ',' + withoutProof)
     const clientSignature = hmacSha256(this.host, this.host.sha256(clientKey), authMessage)
     const proof = xorBytes(clientKey, clientSignature)
-    const serverKey = hmacSha256(this.host, salted, new TextEncoder().encode('Server Key'))
+    const serverKey = hmacSha256(this.host, salted, SERVER_KEY_BYTES)
     this.phase = { kind: 'final', serverSignature: hmacSha256(this.host, serverKey, authMessage) }
-    return { kind: 'send', bytes: saslResponse(new TextEncoder().encode(withoutProof + ',p=' + toBase64(proof))) }
+    return { kind: 'send', bytes: saslResponse(ENCODER.encode(withoutProof + ',p=' + toBase64(proof))) }
   }
 
   private serverFinal(text: string): ScramStep {

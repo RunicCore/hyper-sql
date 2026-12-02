@@ -396,17 +396,33 @@ function paramNames(pieces: readonly Piece[], into: string[]): readonly string[]
   return into
 }
 
+// Does a SQLite statement have any output column that requires 64-bit bigint reads (bigint/int64, untyped ANY/scalar, or unreadable)?
+// When false, SQLite can disable setReadBigInts so INTEGER columns return unboxed IEEE-754 numbers on the fast path.
+function needsReadBigInts(env: QueryEnv, st: Statement, content: string, b: BodyOf): boolean {
+  if (b.result === 'exec') return false
+  for (const form of b.forms) {
+    for (const { col } of rowMembers(env.emit.columnCase, form.cols).members) {
+      const spec = readOf(env.emit, col, textOfAnnotation(content, annotationOf(st.cols, col.name)))
+      if (spec.kind === 'unreadable') return true
+      if (spec.kind === 'read' && (spec.read === 'bigint' || spec.read === 'int64' || spec.read === 'scalar')) return true
+    }
+  }
+  return false
+}
+
 // The text and the parameters of the statement, the overloads, then `export function x(..) { .. }`. With no marks the text is fixed;
 // with marks the call picks a form (a bit for each part and the choice of each sort) and the parameters follow its numbers.
 function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Statement, typing: StatementTyping, b: BodyOf, overloads: () => void, signature: (head: string, params: string, returns: string, tail: string) => void): void {
   const dynamic = b.pieces.some((p) => p.kind !== 'sql' && p.kind !== 'param')
   const proofs = new Map<string, Proof>()
   const sql = 'sql_' + b.fn
+  const fastSqlite = env.emit.dialect === 'sqlite' && !needsReadBigInts(env, st, content, b)
+  const queryTail = fastSqlite ? ', ' + (b.writes ? 'true' : 'false') + ', false' : (b.writes ? ', true' : '')
   let args: string
   let setup: string
   if (dynamic) {
     m.useRuntime('defineForms')
-    m.body.raw('const ' + sql + ' = defineForms(' + quote(b.key) + ', ' + quote(env.emit.dialect) + ', [\n' + b.pieces.map((p) => '  ' + pieceLiteral(p) + ',\n').join('') + ']' + (b.writes ? ', true' : '') + ')\n')
+    m.body.raw('const ' + sql + ' = defineForms(' + quote(b.key) + ', ' + quote(env.emit.dialect) + ', [\n' + b.pieces.map((p) => '  ' + pieceLiteral(p) + ',\n').join('') + ']' + queryTail + ')\n')
     const on = switchesOf(b.pieces).map((x) => (x.kind === 'if' ? access(x.name) + ' !== undefined' : access(x.name) + ' === true'))
     const picks = sortsOf(b.pieces).map((x) => access(x.name))
     setup = '  const f = ' + sql + '.form([' + on.join(', ') + '], [' + picks.join(', ') + '])\n  const q = f.query\n'
@@ -417,7 +433,7 @@ function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Stat
   } else {
     const rendered = renderSql(env.emit.dialect, b.pieces, { values: [], flags: [], sorts: new Map<string, string>() })
     m.useRuntime('defineQuery')
-    m.body.raw('const ' + sql + ' = defineQuery(' + quote(b.key) + ', ' + quote(rendered.text) + (b.writes ? ', true' : '') + ')\n')
+    m.body.raw('const ' + sql + ' = defineQuery(' + quote(b.key) + ', ' + quote(rendered.text) + queryTail + ')\n')
     setup = '  const q = ' + sql + '\n'
     args = '[' + rendered.params.map((name) => bindExpr(env, m, st, typing, content, b, proofs, name)).join(', ') + ']'
   }

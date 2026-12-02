@@ -2,7 +2,7 @@
 // asynchronous functions over `postgres(client)`, the reads and binds of each type, a statement with marks, a list, and a database that breaks the claims.
 // The client is scripted: it answers each query with the next wire rows, parsed by the `types` that the adapter sent (as pg does), and records
 // the text and values it was sent. It imports no node module and no HyperTS module, so Node and a HyperTS build run the same code.
-import { SqlDecodeError, postgres } from '@exprtlabs/hyper-sql'
+import { SqlDecodeError, pgTypes, postgres } from '@exprtlabs/hyper-sql'
 import type { PgClient, PgQuery, PgResult, SqlOutput } from '@exprtlabs/hyper-sql'
 import type { PgDb } from '@exprtlabs/hyper-sql/check'
 import { addPerson } from './src/add-person.sql.ts'
@@ -51,7 +51,8 @@ function scripted(answers: readonly Answer[], out: string[]): PgClient {
       const rows: PgResult['rows'] = []
       for (const wire of answer.rows) {
         const cells: SqlOutput[] = []
-        for (const [oid, text] of wire) cells.push(text === null ? null : config.types.getTypeParser(oid, 'text')(text))
+        const parsers = config.types ?? pgTypes
+        for (const [oid, text] of wire) cells.push(text === null ? null : parsers.getTypeParser(oid, 'text')(text))
         rows.push(cells)
       }
       return Promise.resolve({ rows, rowCount: answer.rowCount, command: '' })

@@ -18,19 +18,45 @@ hyper-sql doesn't bundle or import any database driver—you pass in whatever dr
 
 `sqlite(raw)` accepts any `DatabaseSync`-compatible database, such as Node's built-in `node:sqlite`. Queries execute synchronously. Under the hood, the handle caches each prepared statement on first use and reads rows in array mode for minimal overhead.
 
-SQLite `INTEGER` columns map to JavaScript `number` by default. If a returned value falls outside JavaScript's safe integer range (±2⁵³), reading that row throws `SqlDecodeError` instead of silently losing precision. For 64-bit integers, add `-- @type bigint` on the column in `schema.sql`. See [bigint](../playground/#preset=sqlite/bigint){target="_self"}.
+SQLite `INTEGER` columns map to JavaScript `number` by default. For queries with no `bigint` or `ANY` output columns, the mapper emits `readBigInts: false` so SQLite returns unboxed `number`s on the fast path; if a row unexpectedly holds an integer outside JavaScript's safe integer range (±2⁵³), the adapter transparently falls back to `setReadBigInts(true)` so decoding still throws `SqlDecodeError` instead of silently losing precision. For 64-bit integers, add `-- @type bigint` on the column in `schema.sql`. See [bigint](../playground/#preset=sqlite/bigint){target="_self"}.
+
+`SqlDb` implements `Disposable` (`[Symbol.dispose]()`), finalizing and clearing its cached prepared statements without closing your caller-owned database, and accepts `{ signal?: AbortSignal }` on `all`, `one`, and `run`.
 
 ## Postgres
 
-`postgres(client)` accepts any client implementing `pg`'s `query({ text, values, rowMode: 'array', types })` signature, including `pg.Client`. Queries return promises.
+`postgres(client, options?)` accepts any client implementing `pg`'s `query({ text, values, rowMode: 'array', types })` signature, including `pg.Client` and binary-capable clients such as `hyper-pg`. Queries return promises.
 
-hyper-sql passes custom type parsers to your driver so values arrive in the exact format the [mapper](./#how-it-works) expects:
+In text mode, hyper-sql passes custom type parsers to your driver so values arrive in the exact format the [mapper](./#how-it-works) expects:
 
 - `int8` decodes to `bigint` (unless you configure `"int8": "number"`).
 - `numeric` stays an exact `string` straight from Postgres.
 - Dates and timestamps stay raw `string`s unless you enable `"timestamp": "Date"`.
 
+Pass `{ binary: true }` (or a client exposing `binaryMode: true`) to send binary-format array queries without text `getTypeParser` overrides; native `number`, `bigint`, `boolean`, `Date`, `Uint8Array`, and `string` cells decode directly.
+
+All `PgDb` methods accept `{ signal?: AbortSignal }`, and `beginTransaction(options?)` returns an `AsyncDisposable` transaction handle (`PgTx`) that automatically rolls back on scope exit if uncommitted:
+
+```ts
+await using tx = await db.beginTransaction()
+await transferFunds(tx, { from: 1n, to: 2n, amount: 50 })
+await tx.commit()
+```
+
 See [Transactions in Postgres](./call-a-query#transactions-in-postgres) for `db.transaction(...)`.
+
+## Columnar batch decoding
+
+For analytics workloads, `decodeColumns(rows, specs)` decodes `SqlOutput[][]` directly into typed arrays (`Float64Array`, `Float32Array`, `Int32Array`, `Uint32Array`, `Uint8Array`, `BigInt64Array`, `string[]`) with optional null bitmaps and zero per-row object allocations:
+
+```ts
+import { decodeColumns } from '@exprtlabs/hyper-sql'
+
+const batch = decodeColumns(rows, [
+  { name: 'id', kind: 'i64' },
+  { name: 'score', kind: 'f64', nullable: true },
+  { name: 'active', kind: 'bool' },
+])
+```
 
 ## Running in Node
 

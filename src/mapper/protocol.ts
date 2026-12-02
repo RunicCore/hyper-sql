@@ -34,10 +34,12 @@ const DEFAULT_LOCK = 'sql.lock'
 // ---- frames
 
 const CRLF2 = [13, 10, 13, 10]
+const ENCODER = new TextEncoder()
+const DECODER = new TextDecoder()
 
 export function encodeFrame(body: string): Uint8Array {
-  const payload = new TextEncoder().encode(body)
-  const head = new TextEncoder().encode('Content-Length: ' + String(payload.length) + '\r\n\r\n')
+  const payload = ENCODER.encode(body)
+  const head = ENCODER.encode('Content-Length: ' + String(payload.length) + '\r\n\r\n')
   const all = new Uint8Array(head.length + payload.length)
   all.set(head, 0)
   all.set(payload, head.length)
@@ -55,7 +57,6 @@ class ProtocolError extends Error {
 // The complete frames of buf as parsed JSON, and the bytes of the frame that is not complete yet.
 export function readFrames(buf: Uint8Array): { readonly bodies: unknown[]; readonly rest: Uint8Array } {
   const bodies: unknown[] = []
-  const decoder = new TextDecoder()
   let at = 0
   for (;;) {
     let end = -1
@@ -63,12 +64,12 @@ export function readFrames(buf: Uint8Array): { readonly bodies: unknown[]; reado
       if (CRLF2.every((c, k) => buf[i + k] === c)) { end = i; break }
     }
     if (end < 0) break
-    const m = /content-length:\s*(\d+)/i.exec(decoder.decode(buf.subarray(at, end)))
+    const m = /content-length:\s*(\d+)/i.exec(DECODER.decode(buf.subarray(at, end)))
     if (m === null || m[1] === undefined) throw new ProtocolError(-32700, 'frame has no Content-Length header')
     const start = end + 4
     const stop = start + Number(m[1])
     if (stop > buf.length) break
-    bodies.push(JSON.parse(decoder.decode(buf.subarray(start, stop))))
+    bodies.push(JSON.parse(DECODER.decode(buf.subarray(start, stop))))
     at = stop
   }
   return { bodies, rest: buf.subarray(at) }

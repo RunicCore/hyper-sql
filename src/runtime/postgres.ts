@@ -1,12 +1,12 @@
 // The Postgres adapter (spec #runtime, #portable): `postgres(client)` takes any object with the pg-style call
 // `query({ text, values, rowMode: 'array', types })` (pg's Client has it; no driver is imported) and gives the asynchronous
-// handle that generated query functions take. Rows are arrays, and the type parser returns each value as the cell that the table of
-// src/pg-types.ts gives its type: a number, 0 or 1, or the server's text. So int8, numeric, the date types and JSON reach the reads as the
-// server wrote them and the reads (not the driver) decide the TS value; count(*) then reads as bigint and never meets the driver's default.
-// `transaction` sends BEGIN on the one client and gives its body a handle of the same type.
+// handle that generated query functions take. In text mode, the type parser returns each value as the cell that src/pg-types.ts
+// gives its type: a number, 0 or 1, or the server's text. In binary mode (`options.binary` or `client.binaryMode === true`, e.g.
+// hyper-pg), queries are sent with `binary: true` and no text `types` override so native cells flow straight into decode.ts / convert.ts.
+// `transaction` and `beginTransaction` manage BEGIN / COMMIT / ROLLBACK on the one client.
 import { cellOfOid, cellParser } from '../pg-types.ts'
 import { rowsError } from './decode.ts'
-import type { PgClient, PgDb, PgResult, PgTypeParsers, Query, SqlOutput, SqlValue } from './types.ts'
+import type { PgClient, PgDb, PgResult, PgTx, PgTypeParsers, PostgresOptions, Query, QueryOptions, SqlOutput, SqlValue } from './types.ts'
 
 class Parsers implements PgTypeParsers {
   getTypeParser(oid: number, _format: string): (text: string) => number | string {
@@ -26,6 +26,11 @@ function transactionError(message: string): SqlTransactionError {
   return new SqlTransactionError(message)
 }
 
+function signalOf(options?: QueryOptions | AbortSignal): AbortSignal | undefined {
+  if (options === undefined) return undefined
+  return 'aborted' in options ? options : options.signal
+}
+
 const OPEN = 'transaction: a transaction is open on this client; run the work on the tx that it gave you (pass tx to the function), and do not start another'
 const ENDED = 'transaction: this tx belongs to a transaction that has ended; run the work inside the callback, or on the handle that postgres(client) gave'
 const ABORTED = 'transaction: the server rolled the transaction back at COMMIT because a statement in it failed and the callback caught the error; let that error leave the callback'
@@ -36,16 +41,18 @@ interface Connection {
   tx: PgHandle | undefined
 }
 
-class PgHandle implements PgDb {
+class PgHandle implements PgTx {
   readonly dialect = 'postgres'
   private readonly client: PgClient
   private readonly connection: Connection
-  private readonly inTx: boolean // the handle that `transaction` gave its body
+  private readonly inTx: boolean // the handle that `transaction` / `beginTransaction` gave
+  private readonly binary: boolean
 
-  constructor(client: PgClient, connection: Connection, inTx: boolean) {
+  constructor(client: PgClient, connection: Connection, inTx: boolean, binary: boolean) {
     this.client = client
     this.connection = connection
     this.inTx = inTx
+    this.binary = binary
   }
 
   // The root handle may run statements while no transaction is open, a tx only while its own transaction is.
@@ -54,13 +61,25 @@ class PgHandle implements PgDb {
     throw transactionError(this.inTx ? ENDED : OPEN)
   }
 
-  private send(text: string, params: readonly SqlValue[]): Promise<PgResult> {
-    return this.client.query({ text, values: params, rowMode: 'array', types: pgTypes })
+  private send(text: string, params: readonly SqlValue[], signal?: AbortSignal): Promise<PgResult> {
+    if (this.binary) {
+      return this.client.query(
+        signal === undefined
+          ? { text, values: params, rowMode: 'array', binary: true }
+          : { text, values: params, rowMode: 'array', binary: true, signal },
+      )
+    }
+    return this.client.query(
+      signal === undefined
+        ? { text, values: params, rowMode: 'array', types: pgTypes }
+        : { text, values: params, rowMode: 'array', types: pgTypes, signal },
+    )
   }
 
-  async all(q: Query, params: readonly SqlValue[]): Promise<SqlOutput[][]> {
+  async all(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<SqlOutput[][]> {
+    options?.signal?.throwIfAborted()
     this.check()
-    const result = await this.send(q.text, params)
+    const result = await this.send(q.text, params, options?.signal)
     const out: SqlOutput[][] = []
     for (const row of result.rows) {
       if (!Array.isArray(row)) throw rowsError(q, 'the database gave a row that is not an array')
@@ -69,26 +88,28 @@ class PgHandle implements PgDb {
     return out
   }
 
-  async one(q: Query, params: readonly SqlValue[]): Promise<SqlOutput[] | undefined> {
-    const rows = await this.all(q, params)
+  async one(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<SqlOutput[] | undefined> {
+    const rows = await this.all(q, params, options)
     if (rows.length > 1) throw rowsError(q, 'a statement annotated @one gave a second row')
     return rows[0]
   }
 
-  async run(q: Query, params: readonly SqlValue[]): Promise<{ changes: number }> {
+  async run(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<{ changes: number }> {
+    options?.signal?.throwIfAborted()
     this.check()
-    const result = await this.send(q.text, params)
+    const result = await this.send(q.text, params, options?.signal)
     if (typeof result.rowCount !== 'number') throw rowsError(q, 'the database gave no count of changes')
     return { changes: result.rowCount }
   }
 
-  async transaction<T>(body: (tx: PgDb) => Promise<T>): Promise<T> {
+  async transaction<T>(body: (tx: PgDb) => Promise<T>, options?: QueryOptions): Promise<T> {
+    options?.signal?.throwIfAborted()
     this.check()
     if (this.inTx) throw transactionError(OPEN)
-    const tx = new PgHandle(this.client, this.connection, true)
+    const tx = new PgHandle(this.client, this.connection, true, this.binary)
     this.connection.tx = tx
     try {
-      await this.send('BEGIN', [])
+      await this.send('BEGIN', [], options?.signal)
       let result: T
       try {
         result = await body(tx)
@@ -96,16 +117,64 @@ class PgHandle implements PgDb {
         await this.send('ROLLBACK', []).catch(() => undefined) // the error of the body is the one to report, also when the connection is gone
         throw e
       }
-      const done = await this.send('COMMIT', [])
+      const done = await this.send('COMMIT', [], options?.signal)
       if (done.command !== 'COMMIT') throw transactionError(ABORTED)
       return result
     } finally {
       this.connection.tx = undefined
     }
   }
+
+  async beginTransaction(options?: QueryOptions | AbortSignal): Promise<PgTx> {
+    const signal = signalOf(options)
+    signal?.throwIfAborted()
+    this.check()
+    if (this.inTx) throw transactionError(OPEN)
+    const tx = new PgHandle(this.client, this.connection, true, this.binary)
+    this.connection.tx = tx
+    try {
+      await this.send('BEGIN', [], signal)
+    } catch (e) {
+      this.connection.tx = undefined
+      throw e
+    }
+    return tx
+  }
+
+  async commit(options?: QueryOptions): Promise<void> {
+    options?.signal?.throwIfAborted()
+    if (!this.inTx) throw transactionError(ENDED)
+    this.check()
+    try {
+      const done = await this.send('COMMIT', [], options?.signal)
+      if (done.command !== 'COMMIT') throw transactionError(ABORTED)
+    } finally {
+      if (this.connection.tx === this) this.connection.tx = undefined
+    }
+  }
+
+  async rollback(options?: QueryOptions): Promise<void> {
+    options?.signal?.throwIfAborted()
+    if (!this.inTx) throw transactionError(ENDED)
+    this.check()
+    try {
+      await this.send('ROLLBACK', [], options?.signal)
+    } finally {
+      if (this.connection.tx === this) this.connection.tx = undefined
+    }
+  }
+
+  async [Symbol.asyncDispose](): Promise<void> {
+    if (!this.inTx || this.connection.tx !== this) return
+    try {
+      await this.send('ROLLBACK', []).catch(() => undefined)
+    } finally {
+      if (this.connection.tx === this) this.connection.tx = undefined
+    }
+  }
 }
 
 // One handle for each client: the guard of `transaction` is the state that a handle and its tx share, so two handles on one client do not share it.
-export function postgres(client: PgClient): PgDb {
-  return new PgHandle(client, { tx: undefined }, false)
+export function postgres(client: PgClient, options?: PostgresOptions): PgDb {
+  return new PgHandle(client, { tx: undefined }, false, options?.binary ?? client.binaryMode === true)
 }

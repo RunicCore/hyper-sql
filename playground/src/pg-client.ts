@@ -3,6 +3,7 @@
 // the adapter's client in an app. Pure: no node:* import.
 import { sync } from '../../src/pull/pg/frames.ts'
 import type { Session } from '../../src/pull/pg/session.ts'
+import { pgTypes } from '../../src/runtime/postgres.ts'
 import type { PgClient, PgQuery, PgResult, SqlValue, SqlOutput } from '../../src/runtime/types.ts'
 
 const encoder = new TextEncoder()
@@ -57,7 +58,8 @@ export function pgClient(session: Session): PgClient {
         if (m.kind === 'rowDescription') oids = m.columns.map((c) => c.typeOid)
         else if (m.kind === 'dataRow') {
           const cells: SqlOutput[] = []
-          m.values.forEach((text, i) => cells.push(text === null ? null : config.types.getTypeParser(oids[i] ?? 0, 'text')(text)))
+          const parsers = config.types ?? pgTypes
+          m.values.forEach((text, i) => cells.push(text === null ? null : parsers.getTypeParser(oids[i] ?? 0, 'text')(text)))
           rows.push(cells)
         }
         else if (m.kind === 'commandComplete') tag = m.tag

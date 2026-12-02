@@ -2,7 +2,7 @@
 // returns it narrowed, with no cast; a value of another type throws SqlDecodeError that names the query and the column.
 // So a wrong database value never reaches the caller as a wrong type. `xOrNull` is the read of a column that may hold NULL.
 // The conversions (a boolean, a Date, a JSON value) are in convert.ts. A read throws at the call: HyperTS refuses `return fail(..)`.
-import type { Cell, Query, SqlOutput } from './types.ts'
+import type { Cell, Query } from './types.ts'
 
 export class SqlDecodeError extends Error {}
 
@@ -24,7 +24,10 @@ function describe(cell: Cell): string {
   if (v === null) return 'NULL'
   if (typeof v === 'string') return 'text'
   if (typeof v === 'number') return 'a number'
-  return typeof v === 'bigint' ? 'a bigint' : 'a BLOB'
+  if (typeof v === 'bigint') return 'a bigint'
+  if (typeof v === 'boolean') return 'a boolean'
+  if (v instanceof Date) return 'a Date'
+  return 'a BLOB'
 }
 
 export function decodeError(q: Query, col: string, want: string, got: Cell): SqlDecodeError {
@@ -71,7 +74,7 @@ export function blob(v: Cell, q: Query, col: string): Uint8Array {
 // Any value but NULL: the column type `ANY`. An integer is a number when it is a safe one, and a bigint above that.
 export function scalar(v: Cell, q: Query, col: string): number | bigint | string | Uint8Array {
   const n = numberIfSafe(v)
-  if (n !== null && n !== undefined) return n
+  if (typeof n === 'number' || typeof n === 'bigint' || typeof n === 'string' || n instanceof Uint8Array) return n
   throw decodeError(q, col, 'a value', v)
 }
 
@@ -104,7 +107,7 @@ export function labelOrNull<T extends string | number>(v: Cell, q: Query, col: s
   return v === null ? null : label(v, q, col, labels)
 }
 
-export function scalarOrNull(v: Cell, q: Query, col: string): SqlOutput {
+export function scalarOrNull(v: Cell, q: Query, col: string): number | bigint | string | Uint8Array | null {
   return v === null ? null : scalar(v, q, col)
 }
 
