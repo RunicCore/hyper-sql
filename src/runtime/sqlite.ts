@@ -5,7 +5,7 @@ import { numberIfSafe, rowsError } from './decode.ts'
 import type { Query, QueryOptions, SqlDb, SqlOutput, SqlValue, SqliteHandle, SqliteStatement } from './types.ts'
 
 function finalizeStatement(stmt: SqliteStatement): void {
-  if (typeof stmt[Symbol.dispose] === 'function') stmt[Symbol.dispose]()
+  if (typeof stmt[Symbol.dispose] === 'function') stmt[Symbol.dispose]?.()
   else if (typeof stmt.dispose === 'function') stmt.dispose()
 }
 

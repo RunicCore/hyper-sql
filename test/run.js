@@ -206,7 +206,7 @@ function doorFailures() {
   const emitted = node(ROOT + '/bin/hyper-sql.js', 'emit')
   if (emitted.status !== 0) failures.push('doors emit: ' + emitted.stderr + emitted.stdout)
   if (existsSync(join(dir, 'src/gone.sql.gen.ts')) || !existsSync(join(dir, 'src/mine.sql.gen.ts'))) failures.push('doors emit: the generated module of a gone .sql file stays, or a file that emit did not write is removed')
-  writeFileSync(join(dir, 'tsconfig.check.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, noUncheckedIndexedAccess: true, noUnusedLocals: true, noEmit: true, allowImportingTsExtensions: true, types: [] }, files: ['gen.ts'] }))
+  writeFileSync(join(dir, 'tsconfig.check.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', lib: ['ES2022', 'ESNext.Disposable', 'DOM'], module: 'ESNext', moduleResolution: 'Bundler', strict: true, noUncheckedIndexedAccess: true, noUnusedLocals: true, noEmit: true, allowImportingTsExtensions: true, types: [] }, files: ['gen.ts'] }))
   const checked = spawnSync(process.env.TSC ?? 'tsc', ['-p', 'tsconfig.check.json'], { cwd: dir, encoding: 'utf8' })
   if (checked.status !== 0) failures.push('doors tsc: ' + checked.stdout + checked.stderr)
   expect('emit', node('entry.ts', './gen.ts'))
