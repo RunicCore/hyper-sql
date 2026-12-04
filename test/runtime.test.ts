@@ -372,6 +372,79 @@ export const sqliteRows: readonly SqliteRow[] = [
         same('disposed', disposed, 3)
     },
   },
+  {
+    name: 'sqlite(db).one(): returns undefined on 0 rows, row array on 1 row, throws on >1 row or non-array row, honors AbortSignal, retries RangeError with readBigInts: true, and rethrows non-RangeError immediately',
+    check: (open) => {
+      const db = open()
+      db.exec('CREATE TABLE t (id INTEGER PRIMARY KEY, n INTEGER NOT NULL) STRICT; INSERT INTO t VALUES (1, 42), (2, 9007199254740993)')
+      const modes: boolean[] = []
+      let allCalls = 0
+      const adapter = sqlite({
+        prepare: (sql) => {
+          const inner = db.prepare(sql)
+          const stmt: SqliteStatement = {
+            columns: () => inner.columns(),
+            all: (...params) => { allCalls++; return inner.all(...params) },
+            run: (...params) => inner.run(...params),
+            setReadBigInts: (enabled) => { modes.push(enabled); inner.setReadBigInts(enabled) },
+            setReturnArrays: (enabled) => inner.setReturnArrays(enabled),
+          }
+          return stmt
+        },
+      })
+      const oneQ: Query = { name: 'one', text: 'SELECT id, n FROM t WHERE id = ?1', writes: false, readBigInts: false }
+      const multiQ: Query = { name: 'one', text: 'SELECT id FROM t ORDER BY id', writes: false, readBigInts: false }
+      const missing = adapter.one(oneQ, [99])
+      const single = adapter.one(oneQ, [1])
+      const overflow = adapter.one(oneQ, [2])
+      const tooMany = thrown(() => adapter.one(multiQ, []))
+      const callsBeforeAbort = allCalls
+      const ac = new AbortController()
+      ac.abort(new Error('one-aborted'))
+      let abortMsg = 'no error'
+      try { adapter.one(oneQ, [1], { signal: ac.signal }) } catch (e) { abortMsg = e instanceof Error ? e.message : String(e) }
+      const callsAfterAbort = allCalls
+      db.close()
+
+      const record: { [name: string]: SqlOutput } = {}
+      record['id'] = 1
+      const nonArrayRows: ({ [name: string]: SqlOutput } | SqlOutput[])[] = []
+      nonArrayRows.push(record)
+      const nonArrayAdapter = sqlite({
+        prepare: () => ({
+          columns: () => [],
+          all: () => nonArrayRows,
+          run: () => ({ changes: 0, lastInsertRowid: 0 }),
+          setReadBigInts: () => {},
+          setReturnArrays: () => {},
+        }),
+      })
+      const nonArrayErr = thrown(() => nonArrayAdapter.one(oneQ, [1]))
+
+      const boom = new TypeError('driver failure')
+      const errModes: boolean[] = []
+      const errAdapter = sqlite({
+        prepare: () => ({
+          columns: () => [],
+          all: () => { throw boom },
+          run: () => ({ changes: 0, lastInsertRowid: 0 }),
+          setReadBigInts: (enabled) => { errModes.push(enabled) },
+          setReturnArrays: () => {},
+        }),
+      })
+      let caughtErr: unknown
+      try { errAdapter.one(oneQ, [1]) } catch (e) { caughtErr = e }
+
+      return same('0 and 1 row', [missing === undefined, single, typeof single?.[0], typeof single?.[1]], [true, [1, 42], 'number', 'number']) ??
+        same('overflow retry', [modes, String(int64(overflow?.[1], oneQ, 'n'))], [[false, true, false], '9007199254740993']) ??
+        same('errors', [tooMany, nonArrayErr], [
+          'one: a statement annotated @one gave a second row',
+          'one: the database gave a row that is not an array',
+        ]) ??
+        same('abort', [abortMsg, callsAfterAbort - callsBeforeAbort], ['one-aborted', 0]) ??
+        same('non-RangeError rethrow', [caughtErr === boom, errModes], [true, [false]])
+    },
+  },
 ]
 
 // A row that runs the Postgres adapter over a scripted client (no server): it answers in order, and keeps each query config it got.

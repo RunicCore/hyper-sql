@@ -32,16 +32,19 @@ class SqliteDb implements SqlDb {
     return made
   }
 
-  all(q: Query, params: readonly SqlValue[], options?: QueryOptions): SqlOutput[][] {
+  private rawAll(q: Query, params: readonly SqlValue[], options?: QueryOptions): ({ [name: string]: SqlOutput } | SqlOutput[])[] {
     options?.signal?.throwIfAborted()
     const wantBigInts = q.readBigInts !== false
-    let raw: ({ [name: string]: SqlOutput } | SqlOutput[])[]
     try {
-      raw = this.statement(q.text, wantBigInts).all(...params)
+      return this.statement(q.text, wantBigInts).all(...params)
     } catch (e) {
       if (wantBigInts || !(e instanceof RangeError)) throw e
-      raw = this.statement(q.text, true).all(...params)
+      return this.statement(q.text, true).all(...params)
     }
+  }
+
+  all(q: Query, params: readonly SqlValue[], options?: QueryOptions): SqlOutput[][] {
+    const raw = this.rawAll(q, params, options)
     const out: SqlOutput[][] = []
     for (const row of raw) {
       if (!Array.isArray(row)) throw rowsError(q, 'the database gave a row that is not an array')
@@ -51,9 +54,12 @@ class SqliteDb implements SqlDb {
   }
 
   one(q: Query, params: readonly SqlValue[], options?: QueryOptions): SqlOutput[] | undefined {
-    const rows = this.all(q, params, options)
-    if (rows.length > 1) throw rowsError(q, 'a statement annotated @one gave a second row')
-    return rows[0]
+    const raw = this.rawAll(q, params, options)
+    if (raw.length === 0) return undefined
+    if (raw.length > 1) throw rowsError(q, 'a statement annotated @one gave a second row')
+    const row = raw[0]
+    if (!Array.isArray(row)) throw rowsError(q, 'the database gave a row that is not an array')
+    return row
   }
 
   run(q: Query, params: readonly SqlValue[], options?: QueryOptions): { changes: number; lastInsertRowid: number | bigint } {
