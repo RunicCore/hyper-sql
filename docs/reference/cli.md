@@ -4,7 +4,7 @@ The `hyper-sql` CLI provides two subcommands: `pull` and `emit`.
 
 ```sh
 hyper-sql pull [--check] [-p tsconfig.json]
-hyper-sql emit [-p tsconfig.json]
+hyper-sql emit [--extensionless] [-p tsconfig.json]
 ```
 
 Run either command from your project directory, or pass `-p <path>` to point at a specific `tsconfig.json` (defaults to `tsconfig.json` in the current directory).
@@ -25,4 +25,6 @@ For Postgres projects, `hyper-sql pull` connects using the connection string in 
 
 ## `emit`
 
-`hyper-sql emit` writes a `.sql.gen.ts` file beside each `.sql` file and removes stale `.sql.gen.ts` files whose source `.sql` files have been deleted, then prints a summary count. Use `emit` whenever a bundler, test runner, or editor tool doesn't support TypeScript 7.1 content mappers directly.
+`hyper-sql emit` writes a `.sql.gen.ts` file beside each `.sql` file (skipping files whose generated contents haven't changed so build tool mtimes are preserved) and removes stale `.sql.gen.ts` files whose source `.sql` files have been deleted, then prints a summary count. Use `emit` whenever a bundler, test runner, or editor tool doesn't support TypeScript 7.1 content mappers directly.
+
+Pass `--extensionless` to emit schema imports without the `.ts` suffix for extensionless ESM or bundler module resolution.

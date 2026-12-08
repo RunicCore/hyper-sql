@@ -10,8 +10,8 @@ import type { PgTypes } from './types.ts'
 
 const SCRATCH_SCHEMA = 'hyper_sql_pull'
 
-export type Scratch<T> =
-  | { readonly kind: 'done'; readonly value: T }
+export type Scratch =
+  | { readonly kind: 'done' }
   | { readonly kind: 'refused'; readonly message: string } // the server's message for schema.sql
 
 // The first statement of schema.sql that controls the transaction: it would end the transaction that the pull rolls back (or commit
@@ -38,12 +38,17 @@ export function transactionStatement(tokens: readonly Token[]): Token | undefine
 // Runs `body` while `schema` is applied in a schema of its own inside a transaction, and rolls the transaction back after it. The
 // search path is that schema and then public (extension types live there); a schema.sql that sets its own search_path wins, and
 // the rollback undoes that too.
-export async function inScratchSchema<T>(session: Session, schema: string, body: () => Promise<T>): Promise<Scratch<T>> {
+export async function inScratchSchema(session: Session, schema: string, body: () => Promise<void>): Promise<Scratch> {
   await session.rows('BEGIN')
-  let result: Scratch<T>
+  let result: Scratch
   try {
     const applied = await session.simple('CREATE SCHEMA ' + SCRATCH_SCHEMA + '; SET LOCAL search_path = ' + SCRATCH_SCHEMA + ', public; ' + schema)
-    result = applied.kind === 'error' ? { kind: 'refused', message: applied.message } : { kind: 'done', value: await body() }
+    if (applied.kind === 'error') {
+      result = { kind: 'refused', message: applied.message }
+    } else {
+      await body()
+      result = { kind: 'done' }
+    }
   } catch (e) {
     await session.rows('ROLLBACK').catch(() => undefined) // the first error is the one to report: a ROLLBACK that fails too does not hide it
     throw e

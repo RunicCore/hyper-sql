@@ -118,7 +118,7 @@ function annotationCode(p: AnnotationProblem): number {
     case 'unproven': return 3018
     case 'noRead': return p.target === 'col' ? 3019 : 3020
     case 'secondWrite': return 3021
-    default: return assertNever(p)
+    default: assertNever(p)
   }
 }
 
@@ -174,7 +174,7 @@ function shapeCode(p: ShapeProblem): number {
     case 'from': return 4004
     case 'nestedJoin': return 4005
     case 'merge': return 4006
-    default: return assertNever(p)
+    default: assertNever(p)
   }
 }
 

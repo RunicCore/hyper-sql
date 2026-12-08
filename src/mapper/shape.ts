@@ -13,12 +13,36 @@ export type JoinType = 'inner' | 'left' | 'right' | 'full' | 'cross' | 'comma'
 
 // `columns` is the column alias list that follows an alias, t(a, b); `lateral`, `natural` and `using` are the places of
 // those words when the item or join is written with them. A NATURAL or USING join is refused later, where the columns are known.
-export type FromTree =
-  | { readonly kind: 'table'; readonly schema: string | undefined; readonly name: string; readonly alias: string | undefined; readonly columns: readonly string[] | undefined }
-  | { readonly kind: 'subquery'; readonly query: Query; readonly alias: string | undefined; readonly columns: readonly string[] | undefined; readonly lateral: Place | undefined }
-  // A table function (json_each(..)) or a VALUES list: its tokens, up to the alias.
-  | { readonly kind: 'call'; readonly tokens: readonly Token[]; readonly alias: string | undefined; readonly lateral: Place | undefined }
-  | { readonly kind: 'join'; readonly type: JoinType; readonly natural: Place | undefined; readonly using: Place | undefined; readonly left: FromTree; readonly right: FromTree }
+export interface FromTable {
+  readonly kind: 'table'
+  readonly schema: string | undefined
+  readonly name: string
+  readonly alias: string | undefined
+  readonly columns: readonly string[] | undefined
+}
+export interface FromSubquery {
+  readonly kind: 'subquery'
+  readonly query: Query
+  readonly alias: string | undefined
+  readonly columns: readonly string[] | undefined
+  readonly lateral: Place | undefined
+}
+// A table function (json_each(..)) or a VALUES list: its tokens, up to the alias.
+export interface FromCall {
+  readonly kind: 'call'
+  readonly tokens: readonly Token[]
+  readonly alias: string | undefined
+  readonly lateral: Place | undefined
+}
+export interface FromJoin {
+  readonly kind: 'join'
+  readonly type: JoinType
+  readonly natural: Place | undefined
+  readonly using: Place | undefined
+  readonly left: FromTree
+  readonly right: FromTree
+}
+export type FromTree = FromTable | FromSubquery | FromCall | FromJoin
 
 // A select item is its tokens: the expression and its alias, as written.
 export type SelectItem = readonly Token[]
@@ -34,7 +58,7 @@ export interface Select {
   readonly cut: boolean
 }
 
-export type TableTree = Extract<FromTree, { kind: 'table' }>
+export type TableTree = FromTable
 
 // One assignment of a data-changing statement: a SET c = value, or one item of a VALUES row (named by the column list
 // of the INSERT, else only by its position in the row).
@@ -83,11 +107,13 @@ export interface Merge {
   readonly tokens: readonly Token[]
 }
 
-export type Body =
-  // One Select for each arm of UNION, INTERSECT or EXCEPT, in order.
-  | { readonly kind: 'select'; readonly arms: readonly Select[] }
-  | Dml
-  | Merge
+// One Select for each arm of UNION, INTERSECT or EXCEPT, in order.
+export interface SelectBody {
+  readonly kind: 'select'
+  readonly arms: readonly Select[]
+}
+
+export type Body = SelectBody | Dml | Merge
 
 export interface Cte {
   readonly name: string

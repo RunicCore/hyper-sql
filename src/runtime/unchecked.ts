@@ -5,7 +5,7 @@
 // the rows at once; a Postgres handle gives a promise of them, as its own calls do. The statement is its own name in a message.
 import { assertNever } from '../never.ts'
 import { SqlDecodeError } from './decode.ts'
-import type { PgDb, Query, SqlDb, SqlOutput, SqlValue } from './types.ts'
+import type { PgDb, Query, QueryOptions, SqlDb, SqlOutput, SqlValue } from './types.ts'
 
 // Reads one row. `q` names the statement, which the typed reads take for their message.
 export type DecodeRow<Row> = (cells: readonly SqlOutput[], q: Query) => Row
@@ -23,21 +23,21 @@ function decodeRows<Row>(rows: readonly (readonly SqlOutput[])[], q: Query, deco
   return out
 }
 
-function uncheckedSqlite<Row>(db: SqlDb, q: Query, params: readonly SqlValue[], decode: DecodeRow<Row>): Row[] {
-  return decodeRows(db.all(q, params), q, decode)
+function uncheckedSqlite<Row>(db: SqlDb, q: Query, params: readonly SqlValue[], decode: DecodeRow<Row>, options?: QueryOptions): Row[] {
+  return decodeRows(db.all(q, params, options), q, decode)
 }
 
-async function uncheckedPostgres<Row>(db: PgDb, q: Query, params: readonly SqlValue[], decode: DecodeRow<Row>): Promise<Row[]> {
-  return decodeRows(await db.all(q, params), q, decode)
+async function uncheckedPostgres<Row>(db: PgDb, q: Query, params: readonly SqlValue[], decode: DecodeRow<Row>, options?: QueryOptions): Promise<Row[]> {
+  return decodeRows(await db.all(q, params, options), q, decode)
 }
 
-export function unchecked<Row>(db: SqlDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>): Row[]
-export function unchecked<Row>(db: PgDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>): Promise<Row[]>
-export function unchecked<Row>(db: SqlDb | PgDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>): Row[] | Promise<Row[]> {
+export function unchecked<Row>(db: SqlDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>, options?: QueryOptions): Row[]
+export function unchecked<Row>(db: PgDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>, options?: QueryOptions): Promise<Row[]>
+export function unchecked<Row>(db: SqlDb | PgDb, text: string, params: readonly SqlValue[], decode: DecodeRow<Row>, options?: QueryOptions): Row[] | Promise<Row[]> {
   const q: Query = { name: text, text, writes: true }
   switch (db.dialect) {
-    case 'sqlite': return uncheckedSqlite(db, q, params, decode)
-    case 'postgres': return uncheckedPostgres(db, q, params, decode)
+    case 'sqlite': return uncheckedSqlite(db, q, params, decode, options)
+    case 'postgres': return uncheckedPostgres(db, q, params, decode, options)
     default: return assertNever(db)
   }
 }

@@ -6,6 +6,7 @@ import type { MapperHost } from './host.ts'
 type Hasher = Pick<MapperHost, 'sha256'>
 
 const BLOCK = 64 // the block size of SHA-256, in bytes
+const ENCODER = new TextEncoder()
 
 export function toHex(bytes: Uint8Array): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -13,7 +14,7 @@ export function toHex(bytes: Uint8Array): string {
 
 // The SHA-256 of the UTF-8 bytes of text, as lower-case hex.
 export function sha256Hex(host: Hasher, text: string): string {
-  return toHex(host.sha256(new TextEncoder().encode(text)))
+  return toHex(host.sha256(ENCODER.encode(text)))
 }
 
 // HMAC-SHA-256 of data under key: a key longer than a block is hashed first, a shorter one is padded with zeros.

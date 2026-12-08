@@ -12,7 +12,7 @@ Without project-specific guidance, coding agents often treat `.sql` imports like
 
 ## Connect it to your agent
 
-After installing `@exprtlabs/hyper-sql`, link the bundled `skills/hyper-sql` directory into your agent's skills folder. Every link inside the skill is relative, so references and examples resolve cleanly through the symlink.
+After installing `@exprtlabs/hyper-sql`, link the bundled `skills/hyper-sql` directory into your agent's skills folder. Links between skill reference files are relative and resolve cleanly through the symlink, while example links point to the GitHub repository and online playground.
 
 ### Claude Code
 
@@ -43,7 +43,7 @@ Any agent that reads `SKILL.md` skill directories can use the same folder direct
 
 ## What's included
 
-The package ships the skill files alongside the runnable examples they reference:
+The package ships the skill files and references (`examples/` lives in the GitHub repository and online playground):
 
 | Path in package | What it covers | Docs page |
 |---|---|---|
@@ -52,4 +52,5 @@ The package ships the skill files alongside the runnable examples they reference
 | `skills/hyper-sql/references/pull-and-lock.md` | Running `hyper-sql pull`, committing `sql.lock`, `STRICT` tables, and `pull --check` in CI | [The lock file and hyper-sql pull](/guide/lock-file) |
 | `skills/hyper-sql/references/types-and-options.md` | Default type mappings, `tsconfig.json` options, `-- @type` column overrides, and Postgres arrays | [Types](/guide/types) |
 | `skills/hyper-sql/references/problems.md` | Every mapper and `pull` error message, with failing code snippets, causes, and fixes | [Errors](/reference/errors) |
-| `examples/` | Small, self-contained SQLite and Postgres projects that build and run end to end | [Examples](/guide/examples) · [Playground](/guide/playground) |
+
+Runnable SQLite and Postgres examples are available in `examples/` in the GitHub repository and in the [Examples](/guide/examples) and [Playground](/guide/playground) pages.

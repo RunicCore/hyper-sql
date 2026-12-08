@@ -53,7 +53,7 @@ const RESERVED = new Set([
   'eval', 'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'implements', 'import', 'in', 'instanceof', 'interface', 'let',
   'new', 'null', 'package', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'true', 'try',
   'typeof', 'var', 'void', 'while', 'with', 'yield',
-  'Checked', 'Fits', 'PgDb', 'Problem', 'Proves', 'SqlDb', 'SqlValue', 'Takes', // the names that the module imports from the check module
+  'Checked', 'Fits', 'PgDb', 'Problem', 'Proves', 'QueryOptions', 'SqlDb', 'SqlValue', 'Takes', // the names that the module imports from the check module
   ...RUNTIME_NAMES, // and from the run time
 ])
 
@@ -171,6 +171,7 @@ function emitStatement(host: Pick<MapperHost, 'sha256'>, env: QueryEnv, m: Virtu
 
   const dialect = env.emit.dialect
   const dbType = m.useDb(dialect)
+  m.useQueryOptions()
   const pieces = sqlPieces(env.emit.dialect, st.tokens)
   const writes = st.write !== undefined || (shaped.kind === 'ok' && statementWrites(shaped.query))
   const b: BodyOf = { fn, at, file: fileName, key: statementKey(env.configDir, fileName, st.name), pieces, result, writes, type, forms, flags: typing.flags }
@@ -180,7 +181,7 @@ function emitStatement(host: Pick<MapperHost, 'sha256'>, env: QueryEnv, m: Virtu
   const signature = (head: string, params: string, returns: string, tail: string): void => {
     m.body.raw(head)
     m.body.atom(fn, at)
-    m.body.raw('(db: ' + dbType + ', p: ' + params + '): ' + returns + tail)
+    m.body.raw('(db: ' + dbType + ', p: ' + params + ', options?: QueryOptions): ' + returns + tail)
   }
   const overloads = (): void => {
     if (!byFlags) return
@@ -396,17 +397,33 @@ function paramNames(pieces: readonly Piece[], into: string[]): readonly string[]
   return into
 }
 
+// Does a SQLite statement require 64-bit bigint reads (any write / @exec statement, or any output column that is bigint/int64, untyped ANY/scalar, or unreadable)?
+// When false (read-only queries with safe output columns), SQLite can disable setReadBigInts so INTEGER columns return unboxed IEEE-754 numbers on the fast path.
+function needsReadBigInts(env: QueryEnv, st: Statement, content: string, b: BodyOf): boolean {
+  if (b.writes || b.result === 'exec') return true
+  for (const form of b.forms) {
+    for (const { col } of rowMembers(env.emit.columnCase, form.cols).members) {
+      const spec = readOf(env.emit, col, textOfAnnotation(content, annotationOf(st.cols, col.name)))
+      if (spec.kind === 'unreadable') return true
+      if (spec.kind === 'read' && (spec.read === 'bigint' || spec.read === 'int64' || spec.read === 'scalar')) return true
+    }
+  }
+  return false
+}
+
 // The text and the parameters of the statement, the overloads, then `export function x(..) { .. }`. With no marks the text is fixed;
 // with marks the call picks a form (a bit for each part and the choice of each sort) and the parameters follow its numbers.
 function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Statement, typing: StatementTyping, b: BodyOf, overloads: () => void, signature: (head: string, params: string, returns: string, tail: string) => void): void {
   const dynamic = b.pieces.some((p) => p.kind !== 'sql' && p.kind !== 'param')
   const proofs = new Map<string, Proof>()
   const sql = 'sql_' + b.fn
+  const fastSqlite = env.emit.dialect === 'sqlite' && !needsReadBigInts(env, st, content, b)
+  const queryTail = fastSqlite ? ', ' + (b.writes ? 'true' : 'false') + ', false' : (b.writes ? ', true' : '')
   let args: string
   let setup: string
   if (dynamic) {
     m.useRuntime('defineForms')
-    m.body.raw('const ' + sql + ' = defineForms(' + quote(b.key) + ', ' + quote(env.emit.dialect) + ', [\n' + b.pieces.map((p) => '  ' + pieceLiteral(p) + ',\n').join('') + ']' + (b.writes ? ', true' : '') + ')\n')
+    m.body.raw('const ' + sql + ' = defineForms(' + quote(b.key) + ', ' + quote(env.emit.dialect) + ', [\n' + b.pieces.map((p) => '  ' + pieceLiteral(p) + ',\n').join('') + ']' + queryTail + ')\n')
     const on = switchesOf(b.pieces).map((x) => (x.kind === 'if' ? access(x.name) + ' !== undefined' : access(x.name) + ' === true'))
     const picks = sortsOf(b.pieces).map((x) => access(x.name))
     setup = '  const f = ' + sql + '.form([' + on.join(', ') + '], [' + picks.join(', ') + '])\n  const q = f.query\n'
@@ -417,7 +434,7 @@ function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Stat
   } else {
     const rendered = renderSql(env.emit.dialect, b.pieces, { values: [], flags: [], sorts: new Map<string, string>() })
     m.useRuntime('defineQuery')
-    m.body.raw('const ' + sql + ' = defineQuery(' + quote(b.key) + ', ' + quote(rendered.text) + (b.writes ? ', true' : '') + ')\n')
+    m.body.raw('const ' + sql + ' = defineQuery(' + quote(b.key) + ', ' + quote(rendered.text) + queryTail + ')\n')
     setup = '  const q = ' + sql + '\n'
     args = '[' + rendered.params.map((name) => bindExpr(env, m, st, typing, content, b, proofs, name)).join(', ') + ']'
   }
@@ -431,13 +448,13 @@ function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Stat
   const wait = dialect === 'postgres' ? 'await ' : '' // a Postgres handle answers with a Promise
   switch (b.result) {
     case 'exec':
-      m.body.raw('  return ' + wait + 'db.run(q, ' + args + ')\n')
+      m.body.raw('  return ' + wait + 'db.run(q, ' + args + ', options)\n')
       break
     case 'one':
-      m.body.raw('  const r = ' + wait + 'db.one(q, ' + args + ')\n  if (r === undefined) return undefined\n' + rowReturns(m, env, st, content, b, proofs))
+      m.body.raw('  const r = ' + wait + 'db.one(q, ' + args + ', options)\n  if (r === undefined) return undefined\n' + rowReturns(m, env, st, content, b, proofs))
       break
     case 'many':
-      m.body.raw('  const rows = ' + wait + 'db.all(q, ' + args + ')\n' + rowArrays(m, env, st, content, b, proofs))
+      m.body.raw('  const rows = ' + wait + 'db.all(q, ' + args + ', options)\n' + rowArrays(m, env, st, content, b, proofs))
       break
     default: return assertNever(b.result)
   }
@@ -492,7 +509,7 @@ export function unreadableQueryModule(fileName: string, content: string, finding
     m.body.raw('export type ' + type + 'Params = any\nexport type ' + type + 'Row = any\n')
     m.body.raw('export declare function ')
     m.body.atom(fn, at)
-    m.body.raw('(db: any, p: any): any\n') // any handle: the project has no lock, so its dialect is not known, and the one Problem is the lock
+    m.body.raw('(db: any, p: any, options?: any): any\n') // any handle: the project has no lock, so its dialect is not known, and the one Problem is the lock
   }
   m.problem(finding.message, finding.at, 0)
   return m.output()

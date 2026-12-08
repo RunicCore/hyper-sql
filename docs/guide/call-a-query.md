@@ -1,24 +1,25 @@
 # Calling queries
 
-Every generated query function takes two arguments: a database handle (created with `sqlite(...)` or `postgres(...)`) and an object containing the query's parameters:
+Every generated query function takes a database handle (created with `sqlite(...)` or `postgres(...)`), an object containing the query's parameters, and an optional third `options?: QueryOptions` (`{ signal?: AbortSignal }`) argument:
 
 ```ts
-const db = sqlite(new DatabaseSync('app.db'))
+using db = sqlite(new DatabaseSync('app.db'))
 const book = bookByIsbn(db, { isbn: '978-0-00-000001-7' })
+const bookWithSignal = bookByIsbn(db, { isbn: '978-0-00-000001-7' }, { signal: controller.signal })
 ```
 
 Even if a query takes no parameters, still pass an empty object: `listBooks(db, {})`.
 
 ## SQLite
 
-Pass any `DatabaseSync`-compatible instance—such as Node's built-in `node:sqlite`—to `sqlite(raw)`. SQLite query functions execute synchronously:
+Pass any `DatabaseSync`-compatible instance—such as Node's built-in `node:sqlite`—to `sqlite(raw)`. SQLite query functions execute synchronously. `SqlDb` implements `Disposable`, so `using db = sqlite(raw)` finalizes and clears cached prepared statements on scope exit without closing your database:
 
 ```ts
 import { DatabaseSync } from 'node:sqlite'
 import { sqlite } from '@exprtlabs/hyper-sql'
 import { addNote } from './src/add-note.sql'
 
-const db = sqlite(new DatabaseSync('app.db'))
+using db = sqlite(new DatabaseSync('app.db'))
 const [note] = addNote(db, { body: 'first' }) // INSERT ... RETURNING returns an array of rows
 ```
 
@@ -64,6 +65,16 @@ hyper-sql guards against four common transaction bugs by throwing `SqlTransactio
 - Using `tx` after its transaction has already finished.
 - Nesting a second `transaction()` inside an active one.
 - Swallowing a failed statement's error inside the callback (Postgres aborts the transaction on error and rolls it back at `COMMIT` anyway—let the error propagate instead).
+
+### Explicit `AsyncDisposable` transactions (`beginTransaction`)
+
+When you prefer linear control flow over a callback, call `db.beginTransaction(options?)` to open an `AsyncDisposable` transaction handle (`PgTx`) with `tx.commit(options?)` and `tx.rollback(options?)`. If scope exits before `tx.commit()` is called (including on an exception), `PgTx[Symbol.asyncDispose]()` rolls the transaction back automatically:
+
+```ts
+await using tx = await db.beginTransaction()
+await addBooking(tx, { id: 1, flight: 'KX101', passenger: 'Ana' })
+await tx.commit()
+```
 
 ## Transactions in SQLite
 

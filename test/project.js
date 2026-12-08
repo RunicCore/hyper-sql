@@ -49,7 +49,7 @@ export function generatedProject(dir, main, options) {
     if (module === undefined) return { failure: 'no module for ' + file }
     writeFileSync(join(dir, file + '.ts'), module.text)
   }
-  const tsconfig = { compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, noUncheckedIndexedAccess: true, noUnusedLocals: true, noEmit: true, allowImportingTsExtensions: true, types: [] }, files: [main, ...sql.map((f) => f + '.ts')] }
+  const tsconfig = { compilerOptions: { target: 'ES2022', lib: ['ES2022', 'ESNext.Disposable', 'DOM'], module: 'ESNext', moduleResolution: 'Bundler', strict: true, noUncheckedIndexedAccess: true, noUnusedLocals: true, noEmit: true, allowImportingTsExtensions: true, types: [] }, files: [main, ...sql.map((f) => f + '.ts')] }
   writeFileSync(join(dir, 'tsconfig.check.json'), JSON.stringify(tsconfig))
   return { tsc: spawnSync(process.env.TSC ?? 'tsc', ['-p', 'tsconfig.check.json'], { cwd: dir, encoding: 'utf8' }) }
 }

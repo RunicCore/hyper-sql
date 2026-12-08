@@ -7,6 +7,7 @@ import { assertNever } from '../never.ts'
 import { sqlHash, staleFinding } from '../mapper/hash.ts'
 import { lex } from '../mapper/lexer.ts'
 import type { Token } from '../mapper/lexer.ts'
+import type { LockTable } from '../mapper/lock.ts'
 import type { Lock, LockStatement } from '../mapper/lockfile.ts'
 import { readLock } from '../mapper/lockfile.ts'
 import { resolvePath, statementKey } from '../mapper/paths.ts'
@@ -153,19 +154,18 @@ async function pullPostgres(host: Host, options: MapperOptions, covers: Covers, 
 async function lockOnPostgres(session: Session, options: MapperOptions, project: Project, schema: { readonly text: string; readonly hash: string }): Promise<Made> {
   const types = new PgTypes(session)
   const describer = new Describer(session, types)
+  let tables: readonly LockTable[] = []
+  const statements = new Map<string, LockStatement>()
+  const lines: string[] = []
   const scratch = await inScratchSchema(session, schema.text, async () => {
-    const lines: string[] = []
-    const statements = new Map<string, LockStatement>()
-    const tables = await readPgTables(session, types)
+    tables = await readPgTables(session, types)
     for (const q of project.statements) {
       const prepared = await preparePostgres(describer, q.statement)
       if (prepared.kind === 'ok') statements.set(q.key, { hash: q.hash, lock: { forms: prepared.forms, params: prepared.params } })
       else for (const f of prepared.findings) lines.push(problemLine(q.path, q.content, f))
     }
-    return { tables, statements, lines }
   })
   if (scratch.kind === 'refused') return { lock: undefined, lines: [...project.lines, schemaErrorMessage(options.schema, scratch.message)] }
-  const { tables, statements, lines } = scratch.value
   const all = [...project.lines, ...lines]
   return { lock: all.length > 0 ? undefined : { schemaHash: schema.hash, sqliteVersion: undefined, tables, statements, types: types.lockTypes() }, lines: all }
 }

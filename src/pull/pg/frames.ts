@@ -6,50 +6,98 @@ import { concatBytes } from '../../bytes.ts'
 
 const PROTOCOL_VERSION = 196608 // 3.0
 const SSL_REQUEST_CODE = 80877103
+const ENCODER = new TextEncoder()
+const DECODER = new TextDecoder()
 
 // ---- encode
 
 // A message body under construction: big-endian integers, null-terminated texts, raw bytes.
 class Writer {
-  private readonly parts: number[] = []
+  private buf: Uint8Array
+  private len = 0
+
+  constructor(initial = 64) {
+    this.buf = new Uint8Array(initial)
+  }
+
+  private ensure(extra: number): void {
+    const need = this.len + extra
+    if (need <= this.buf.length) return
+    let cap = this.buf.length
+    while (cap < need) cap *= 2
+    const next = new Uint8Array(cap)
+    next.set(this.buf.subarray(0, this.len), 0)
+    this.buf = next
+  }
 
   u8(n: number): this {
-    this.parts.push(n)
+    this.ensure(1)
+    this.buf[this.len++] = n & 255
     return this
   }
 
   i16(n: number): this {
-    return this.u8((n >> 8) & 255).u8(n & 255)
+    this.ensure(2)
+    this.buf[this.len++] = (n >> 8) & 255
+    this.buf[this.len++] = n & 255
+    return this
   }
 
   i32(n: number): this {
-    return this.i16(n >> 16).i16(n & 65535)
+    this.ensure(4)
+    this.buf[this.len++] = (n >> 24) & 255
+    this.buf[this.len++] = (n >> 16) & 255
+    this.buf[this.len++] = (n >> 8) & 255
+    this.buf[this.len++] = n & 255
+    return this
   }
 
   bytes(b: Uint8Array): this {
-    for (const x of b) this.parts.push(x)
+    this.ensure(b.length)
+    this.buf.set(b, this.len)
+    this.len += b.length
     return this
   }
 
   cstr(s: string): this {
-    return this.bytes(new TextEncoder().encode(s)).u8(0)
+    // Worst-case UTF-8 byte length is 3 bytes per UTF-16 code unit, plus 1 NUL terminator.
+    this.ensure(s.length * 3 + 1)
+    const enc = ENCODER.encodeInto(s, this.buf.subarray(this.len))
+    this.len += enc.written
+    this.buf[this.len++] = 0
+    return this
   }
 
   done(): Uint8Array {
-    return Uint8Array.from(this.parts)
+    return this.buf.subarray(0, this.len)
   }
 }
 
 // A message with a type byte: type, int32 length (itself and the body), body.
 function tagged(type: string, body: Writer): Uint8Array {
   const b = body.done()
-  return new Writer().u8(type.charCodeAt(0)).i32(4 + b.length).bytes(b).done()
+  const out = new Uint8Array(5 + b.length)
+  const size = 4 + b.length
+  out[0] = type.charCodeAt(0)
+  out[1] = (size >> 24) & 255
+  out[2] = (size >> 16) & 255
+  out[3] = (size >> 8) & 255
+  out[4] = size & 255
+  out.set(b, 5)
+  return out
 }
 
 // A message with no type byte (startup, SSLRequest): int32 length (itself and the body), body.
 function untagged(body: Writer): Uint8Array {
   const b = body.done()
-  return new Writer().i32(4 + b.length).bytes(b).done()
+  const out = new Uint8Array(4 + b.length)
+  const size = 4 + b.length
+  out[0] = (size >> 24) & 255
+  out[1] = (size >> 16) & 255
+  out[2] = (size >> 8) & 255
+  out[3] = size & 255
+  out.set(b, 4)
+  return out
 }
 
 export interface StartupParams {
@@ -173,7 +221,7 @@ class Reader {
     let end = this.at
     while (end < this.body.length && this.body[end] !== 0) end++
     if (end >= this.body.length) throw new Error('Postgres: the ' + JSON.stringify(this.type) + ' message has a text with no end')
-    const s = new TextDecoder().decode(this.body.subarray(this.at, end))
+    const s = DECODER.decode(this.body.subarray(this.at, end))
     this.at = end + 1
     return s
   }
@@ -238,7 +286,7 @@ function dataRow(r: Reader): BackendMessage {
   const values: (string | null)[] = []
   for (let n = r.i16(); n > 0; n--) {
     const size = r.i32()
-    values.push(size < 0 ? null : new TextDecoder().decode(r.bytes(size)))
+    values.push(size < 0 ? null : DECODER.decode(r.bytes(size)))
   }
   return { kind: 'dataRow', values }
 }

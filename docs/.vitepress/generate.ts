@@ -49,11 +49,8 @@ const escaped = (markdown: string): string =>
 // of the repository is not a page of the site and would 404. The text is kept out of Vue's template syntax (v-pre).
 function fragment(markdown: string, from: string): string {
   const text = escaped(markdown).replace(
-    /\]\(\.\.\/\.\.\/\.\.\/examples\/([\w-]+)\/([\w-]+)\/(?:README\.md|main\.ts)\)/g,
-    (_, group: string, name: string) => {
-      if (!isPresetFolder(`examples/${group}/${name}`)) throw new Error(`${from} links examples/${group}/${name}, which has no playground preset`);
-      return `]${presetTarget(group, name)}`;
-    },
+    /\]\(https:\/\/github\.com\/RunicCore\/hyper-sql\/blob\/master\/examples\/([\w-]+)\/([\w-]+)\/(?:README\.md|main\.ts)\)/g,
+    (match, group: string, name: string) => (isPresetFolder(`examples/${group}/${name}`) ? `]${presetTarget(group, name)}` : match),
   );
   const stray = /\]\((?!#|https?:\/\/|\.\.\/playground\/)[^)]*\)/.exec(text);
   if (stray !== null) throw new Error(`${from} has a link that no page of the site maps: ${stray[0]}`);

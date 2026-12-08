@@ -8,9 +8,9 @@ A SQL-first, type-safe database layer for TypeScript. Write plain `.sql` files a
 
 - **Real SQL, zero DSL tax:** Write CTEs, `RETURNING`, `MERGE`, `ROLLUP`, views, and nested `json_agg` / `json_group_array` queries in plain `.sql` files and import them like `.ts` modules.
 - **Database-verified types & offline CI:** `hyper-sql pull` asks SQLite or Postgres to describe every query once and writes `sql.lock`. Builds never need a running database, and `hyper-sql pull --check` catches stale locks in CI.
-- **Fast `tsc` & fast runtime:** Emits flat `Params` and `Row` interfaces (no heavy query-builder type gymnastics), skips runtime query-builder AST construction, caches SQLite prepared statements, and decodes rows in array mode with per-cell runtime validation.
+- **Fast `tsc` & fast runtime:** Emits flat `Params` and `Row` interfaces (no heavy query-builder type gymnastics), skips runtime query-builder AST construction, keeps a bounded 512-entry LRU SQLite prepared statement cache per read mode with selective unboxed-integer reads (`readBigInts: false`), supports optional `options?: QueryOptions` (`AbortSignal`) on generated query functions and `unchecked()`, `Disposable` / `AsyncDisposable` handles (`using db = sqlite(raw)`, `await using tx = await db.beginTransaction()`), `-- @write` (`Query.writes` routing metadata), and `columnCase: 'preserve' | 'camel'`.
 - **Type-safe dynamic SQL:** Optional `WHERE` filters, boolean flags with typed overloads, safe `ORDER BY` choices, and partial updates live in SQL comments—every variant verified by the database during `pull`.
-- **Zero dependencies & driver-agnostic:** Bring your own `node:sqlite`, `pg`, or compatible client. Works on Node 24+ and compiles natively under HyperTS strict mode.
+- **Zero dependencies & driver-agnostic:** Bring your own `node:sqlite`, `pg`, `hyper-pg/sql` (`createPgSqlDb`, structurally compatible with `PgDb`), or compatible client. Works on Node 24+ (via `@exprtlabs/hyper-sql/register` or `hyper-sql emit --extensionless`) and compiles natively under HyperTS strict mode.
 
 ## How it works
 
@@ -28,7 +28,7 @@ Whenever you change a query or edit your schema, re-run `hyper-sql pull`. If you
 2. Follow the five-step workflow in [the loop](skills/hyper-sql/SKILL.md#the-loop): write your schema, add a `.sql` file, run `hyper-sql pull`, import the query, and run `tsc`.
 3. Browse or copy a complete working project: [SQLite](examples/sqlite/one-statement/) or [Postgres](examples/postgres/one-and-many/). Every folder under [examples/](examples/) demonstrates a single feature, alongside an `expected.txt` showing what `main.ts` outputs.
 
-For query annotations, lock-file rules, type mappings, configuration options, and every error message with its fix, see [skills/hyper-sql/references/](skills/hyper-sql/references/).
+For the complete runtime, CLI, and options reference, see [API.md](API.md). For query annotations, lock-file rules, type mappings, configuration options, and every error message with its fix, see [skills/hyper-sql/references/](skills/hyper-sql/references/).
 
 ## Docs and playground
 
@@ -38,11 +38,11 @@ Serve `dist/site` with any static file server that handles concurrent requests w
 
 ## Agent skill
 
-The package ships an agent skill in `skills/hyper-sql/` (`SKILL.md` plus `references/`), along with the `examples/` it links to. Symlink it into your agent's skills directory—for example `~/.claude/skills/hyper-sql` (Claude Code) or `~/.gemini/config/skills/hyper-sql` (Antigravity):
+The package ships an agent skill in `skills/hyper-sql/` (`SKILL.md` plus `references/`). Symlink it into your agent's skills directory—for example `~/.claude/skills/hyper-sql` (Claude Code) or `~/.gemini/config/skills/hyper-sql` (Antigravity):
 
 ```sh
 ln -s "$PWD/node_modules/@exprtlabs/hyper-sql/skills/hyper-sql" ~/.claude/skills/hyper-sql
 ln -s "$PWD/node_modules/@exprtlabs/hyper-sql/skills/hyper-sql" ~/.gemini/config/skills/hyper-sql
 ```
 
-You can also link it into `.claude/skills/` to scope it to a single repository. All links inside the skill are relative, so they resolve the same way through the symlink. See [docs/guide/agent-skill.md](docs/guide/agent-skill.md) for details.
+You can also link it into `.claude/skills/` to scope it to a single repository. Links between skill reference files are relative so they resolve cleanly through the symlink, and example links point to the GitHub repository. See [docs/guide/agent-skill.md](docs/guide/agent-skill.md) for details.

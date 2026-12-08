@@ -1793,7 +1793,7 @@ export const rows: readonly Row[] = [
     check: ([o]) => expectJson('module', lines(o), [
       "import type * as S from '../db/schema.sql'",
       "import { defineQuery, int, text } from '@exprtlabs/hyper-sql'",
-      "import type { SqlDb } from '@exprtlabs/hyper-sql/check'",
+      "import type { QueryOptions, SqlDb } from '@exprtlabs/hyper-sql/check'",
       'export interface UserByEmailParams {',
       '  email: S.Users[\'email\']',
       '}',
@@ -1801,10 +1801,10 @@ export const rows: readonly Row[] = [
       '  id: S.Users[\'id\']',
       '  name: S.Users[\'name\']',
       '}',
-      "const sql_userByEmail = defineQuery('src/user-by-email.sql', 'SELECT id, name FROM users WHERE email = ?1')",
-      'export function userByEmail(db: SqlDb, p: UserByEmailParams): UserByEmailRow | undefined {',
+      "const sql_userByEmail = defineQuery('src/user-by-email.sql', 'SELECT id, name FROM users WHERE email = ?1', false, false)",
+      'export function userByEmail(db: SqlDb, p: UserByEmailParams, options?: QueryOptions): UserByEmailRow | undefined {',
       '  const q = sql_userByEmail',
-      '  const r = db.one(q, [p.email])',
+      '  const r = db.one(q, [p.email], options)',
       '  if (r === undefined) return undefined',
       '  return {',
       "    id: int(r[0], q, 'id'),",
@@ -1821,7 +1821,7 @@ export const rows: readonly Row[] = [
     check: ([o]) => expectJson('module', lines(o).filter((l) => l.startsWith('import { isBio') || l.includes('Json(') || l.includes('json')), [
       "import { bindJson, defineQuery, jsonOrNull } from '@exprtlabs/hyper-sql'",
       "import { isBio as sql_check0 } from './bio.ts'", // '../src/bio.ts' from db/schema.sql
-      "  const rows = db.all(q, [bindJson(p.bio, q, 'bio', sql_check0)])",
+      "  const rows = db.all(q, [bindJson(p.bio, q, 'bio', sql_check0)], options)",
       "    bio: jsonOrNull(r[0], q, 'bio', sql_check0),",
     ]),
   },
@@ -1829,7 +1829,7 @@ export const rows: readonly Row[] = [
     name: 'a union of string labels is read with label, from the @col annotation or from the schema annotation of the column, and a conversion that the schema annotation declares is read and bound as the conversion',
     cases: [{ ...queryCase(Q_LABELS, '/p/src/q.sql', [['src/q.sql', 0, { columns: [{ name: 'id', table: 'users', column: 'id', type: 'INTEGER' }, { name: 'email', table: 'users', column: 'email', type: 'TEXT' }, { name: 'n', table: 'users', column: 'name', type: 'TEXT' }] }]]), files: { '/p/sql.lock': lockOf(SCHEMA_USERS, 'sqlite', USERS, {}), '/p/db/schema.sql': SCHEMA_LABELS } }],
     check: ([o]) => expectJson('reads', lines(o).filter((l) => l.includes('r[') || l.includes('db.')), [
-      "  const r = db.one(q, [bindBool(p.id, q, 'id')])",
+      "  const r = db.one(q, [bindBool(p.id, q, 'id')], options)",
       "    id: bool(r[0], q, 'id') as QRow['id'],",
       "    email: label(r[1], q, 'email', ['a', 'b']),",
       "    n: labelOrNull(r[2], q, 'n', ['x', 'y']),",
@@ -1857,9 +1857,9 @@ export const rows: readonly Row[] = [
     cases: [queryCase(Q_FLAG, '/p/src/list.sql', [['src/list.sql', 0, { forms: [{ flags: [false], columns: [{ name: 'id', table: 'users', column: 'id', type: 'INTEGER' }] }, { flags: [true], columns: [{ name: 'id', table: 'users', column: 'id', type: 'INTEGER' }, { name: 'name', table: 'users', column: 'name', type: 'TEXT' }] }] }]])],
     check: ([o]) => expectJson('signatures', lines(o).filter((l) => l.startsWith('export function') || l.startsWith('const sql_') || l.startsWith('  const f =')), [
       "const sql_list = defineForms('src/list.sql', 'sqlite', [",
-      'export function list(db: SqlDb, p: ListParams & { names?: false }): readonly ListRow0[]',
-      'export function list(db: SqlDb, p: ListParams & { names: true }): readonly ListRow1[]',
-      'export function list(db: SqlDb, p: ListParams): readonly ListRow0[] | readonly ListRow1[] {',
+      'export function list(db: SqlDb, p: ListParams & { names?: false }, options?: QueryOptions): readonly ListRow0[]',
+      'export function list(db: SqlDb, p: ListParams & { names: true }, options?: QueryOptions): readonly ListRow1[]',
+      'export function list(db: SqlDb, p: ListParams, options?: QueryOptions): readonly ListRow0[] | readonly ListRow1[] {',
       '  const f = sql_list.form([p.names === true], [p.order])',
     ]),
   },
@@ -1880,13 +1880,13 @@ export const rows: readonly Row[] = [
       ['src/q.sql#some', 2, { forms: [{ flags: [false], columns: [PG_ID] }, { flags: [true], columns: [PG_ID, PG_NAME] }], params: [] }],
     ])],
     check: ([o]) => expectJson('functions', lines(o).filter((l) => l.includes('function ') || l.includes('db.')), [
-      'export async function rename(db: PgDb, p: RenameParams): Promise<{ changes: number }> {',
-      '  return await db.run(q, [p.name, p.id])',
-      'export async function byId(db: PgDb, p: ByIdParams): Promise<ByIdRow | undefined> {',
-      '  const r = await db.one(q, [p.id])',
-      'export function some(db: PgDb, p: SomeParams & { names?: false }): Promise<readonly SomeRow0[]>',
-      'export function some(db: PgDb, p: SomeParams & { names: true }): Promise<readonly SomeRow1[]>',
-      'export async function some(db: PgDb, p: SomeParams): Promise<readonly SomeRow0[] | readonly SomeRow1[]> {',
+      'export async function rename(db: PgDb, p: RenameParams, options?: QueryOptions): Promise<{ changes: number }> {',
+      '  return await db.run(q, [p.name, p.id], options)',
+      'export async function byId(db: PgDb, p: ByIdParams, options?: QueryOptions): Promise<ByIdRow | undefined> {',
+      '  const r = await db.one(q, [p.id], options)',
+      'export function some(db: PgDb, p: SomeParams & { names?: false }, options?: QueryOptions): Promise<readonly SomeRow0[]>',
+      'export function some(db: PgDb, p: SomeParams & { names: true }, options?: QueryOptions): Promise<readonly SomeRow1[]>',
+      'export async function some(db: PgDb, p: SomeParams, options?: QueryOptions): Promise<readonly SomeRow0[] | readonly SomeRow1[]> {',
       '  const rows = await db.all(q, f.params.map((name): SqlValue => {',
     ]),
   },
@@ -1899,7 +1899,7 @@ export const rows: readonly Row[] = [
     ]) ?? expectJson('binds', lines(o).filter((l) => l.startsWith('  tags:') || l.includes('db.all(q')), [
       "  tags: NonNullable<S.Users['tags']>",
       "  tags: S.Users['tags']",
-      "  const rows = await db.all(q, [bindArray(p.tags, q, 'tags'), unreadable(q, 'parameter docs')])",
+      "  const rows = await db.all(q, [bindArray(p.tags, q, 'tags'), unreadable(q, 'parameter docs')], options)",
     ]),
   },
   {
@@ -1916,10 +1916,10 @@ export const rows: readonly Row[] = [
     name: 'a statement that changes data and has no RETURNING is @exec unless an annotation says @many; with RETURNING it is @many',
     cases: [queryCase(Q_EXEC, '/p/src/q.sql', [['src/q.sql#purge', 0, { columns: [] }], ['src/q.sql#gone', 1, { columns: [{ name: 'id', table: 'users', column: 'id', type: 'INTEGER' }] }], ['src/q.sql#keep', 2, { columns: [] }]])],
     check: ([o]) => expectJson('functions', lines(o).filter((l) => l.startsWith('export function') || l.startsWith('  return db.run')), [
-      'export function purge(db: SqlDb, p: PurgeParams): { changes: number; lastInsertRowid: number | bigint } {',
-      '  return db.run(q, [p.id])',
-      'export function gone(db: SqlDb, p: GoneParams): GoneRow[] {',
-      'export function keep(db: SqlDb, p: KeepParams): KeepRow[] {',
+      'export function purge(db: SqlDb, p: PurgeParams, options?: QueryOptions): { changes: number; lastInsertRowid: number | bigint } {',
+      '  return db.run(q, [p.id], options)',
+      'export function gone(db: SqlDb, p: GoneParams, options?: QueryOptions): GoneRow[] {',
+      'export function keep(db: SqlDb, p: KeepParams, options?: QueryOptions): KeepRow[] {',
     ]),
   },
   {
@@ -1943,8 +1943,8 @@ export const rows: readonly Row[] = [
       queryCase(Q_FITS, '/p/src/q.sql', [['src/q.sql#Fits', 0, { columns: [] }]]),
     ],
     check: ([a, b, c]) => expectJson('named', lines(a).filter((l) => l.startsWith('export function')), [
-      'export function first(db: SqlDb, p: FirstParams): FirstRow[] {',
-      'export function aB(db: SqlDb, p: ABParams): ABRow[] {',
+      'export function first(db: SqlDb, p: FirstParams, options?: QueryOptions): FirstRow[] {',
+      'export function aB(db: SqlDb, p: ABParams, options?: QueryOptions): ABRow[] {',
     ]) ?? expectJson('reserved', problems(b, Q_BY_EMAIL).map((p) => p[0]), [annotationMessage({ kind: 'exportName', name: 'delete' })]) ?? expectJson('imported', problems(c, Q_FITS).map((p) => p[0]), [annotationMessage({ kind: 'exportName', name: 'Fits' })]),
   },
   {
@@ -2086,6 +2086,7 @@ export const rows: readonly Row[] = [
           'SELECT user_id, created_date AS "userId" FROM items',
         ].join('\n')
         const stmts = readQueryFile(tokensOf(sql, 'postgres')).statements
+        const noParams: readonly { readonly name: string; readonly type: string }[] = []
         const lock = lockOf(schema, 'postgres', 'items(user_id:int8!, created_date:text!, _internal_id:text!, trailing_:text!)', {
           'src/camel.sql#list': {
             hash: sqlHash(HASH_HOST, stmts[0]?.tokens ?? []),
@@ -2096,7 +2097,7 @@ export const rows: readonly Row[] = [
               { name: 'trailing_', table: 'items', column: 'trailing_', type: 'text' },
               { name: 'wfError', table: 'items', column: 'created_date', type: 'text' },
             ],
-            params: [],
+            params: noParams,
           },
           'src/camel.sql#collide': {
             hash: sqlHash(HASH_HOST, stmts[1]?.tokens ?? []),
@@ -2104,7 +2105,7 @@ export const rows: readonly Row[] = [
               { name: 'user_id', table: 'items', column: 'user_id', type: 'int8' },
               { name: 'userId', table: 'items', column: 'created_date', type: 'text' },
             ],
-            params: [],
+            params: noParams,
           },
         })
         return {
@@ -2133,6 +2134,44 @@ export const rows: readonly Row[] = [
         "    userId: bigint(r[0], q, 'user_id'),",
       ]) ?? (full.includes('HSQL5005: two output columns are named userId') ? undefined : 'missing HSQL5005 collision error in:\n' + full)
     },
+  },
+  {
+    name: 'SQLite queries emit readBigInts: false only for read-only queries with safe output columns, and omit it for @col bigint, ANY, writes, or @exec',
+    cases: [
+      (() => {
+        const schema = 'CREATE TABLE items (id INTEGER PRIMARY KEY, n INTEGER NOT NULL, raw ANY NOT NULL) STRICT;\n'
+        const sql = [
+          '-- @name fastRead',
+          'SELECT id, n FROM items WHERE id = :id',
+          '-- @name bigRead',
+          '-- @col n: bigint',
+          'SELECT id, n FROM items WHERE id = :id',
+          '-- @name anyRead',
+          'SELECT id, raw FROM items WHERE id = :id',
+          '-- @name writeExec',
+          'INSERT INTO items (n, raw) VALUES (:n, :raw)',
+          '-- @name writeReturning',
+          'INSERT INTO items (n, raw) VALUES (:n, :raw) RETURNING id, n',
+        ].join('\n')
+        const stmts = queryFile(sql).statements
+        const noCols: LockColumn[] = []
+        const lock = lockOf(schema, 'sqlite', 'items(id:INTEGER!=, n:INTEGER!, raw:ANY!)', {
+          'src/big.sql#fastRead': { hash: sqlHash(HASH_HOST, stmts[0]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
+          'src/big.sql#bigRead': { hash: sqlHash(HASH_HOST, stmts[1]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
+          'src/big.sql#anyRead': { hash: sqlHash(HASH_HOST, stmts[2]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'raw', table: 'items', column: 'raw', type: 'ANY' }] },
+          'src/big.sql#writeExec': { hash: sqlHash(HASH_HOST, stmts[3]?.tokens ?? []), columns: noCols },
+          'src/big.sql#writeReturning': { hash: sqlHash(HASH_HOST, stmts[4]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
+        })
+        return { ...base, files: { '/p/db/schema.sql': schema, '/p/sql.lock': lock }, transform: { fileName: '/p/src/big.sql', content: sql } }
+      })(),
+    ],
+    check: ([o]) => expectJson('defs', lines(o).filter((l) => l.startsWith('const sql_')), [
+      "const sql_fastRead = defineQuery('src/big.sql#fastRead', 'SELECT id, n FROM items WHERE id = ?1', false, false)",
+      "const sql_bigRead = defineQuery('src/big.sql#bigRead', 'SELECT id, n FROM items WHERE id = ?1')",
+      "const sql_anyRead = defineQuery('src/big.sql#anyRead', 'SELECT id, raw FROM items WHERE id = ?1')",
+      "const sql_writeExec = defineQuery('src/big.sql#writeExec', 'INSERT INTO items (n, raw) VALUES (?1, ?2)', true)",
+      "const sql_writeReturning = defineQuery('src/big.sql#writeReturning', 'INSERT INTO items (n, raw) VALUES (?1, ?2) RETURNING id, n', true)",
+    ]),
   },
 ]
 

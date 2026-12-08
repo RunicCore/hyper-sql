@@ -15,7 +15,7 @@ Write plain `.sql` files and let TypeScript 7.1's content mapper turn each one i
 4. Import the `.sql` file directly—`import { userByEmail } from './src/user-by-email.sql'`—and call it with a database handle and a parameter object (see [a Node entry file](references/files.md)).
 5. Type-check with `tsc --runExternalCode`. Any query issue shows up as a `Problem<"...">` type error at the exact SQL position, with the fix included in the message.
 
-Configure hyper-sql inside `contentMappers` in `tsconfig.json`: see [a SQLite project](../../examples/sqlite/one-statement/tsconfig.json) and [a Postgres project](../../examples/postgres/one-and-many/tsconfig.json). Make sure `include` covers your `.sql` files. To run on Node without a build step, use `node --import @exprtlabs/hyper-sql/register app.ts`; for tools that don't support content mappers, run `hyper-sql emit` to generate `q.sql.gen.ts` files.
+Configure hyper-sql inside `contentMappers` in `tsconfig.json`: see [a SQLite project](https://github.com/RunicCore/hyper-sql/blob/master/examples/sqlite/one-statement/tsconfig.json) and [a Postgres project](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/one-and-many/tsconfig.json). Make sure `include` covers your `.sql` files. To run on Node without a build step, use `node --import @exprtlabs/hyper-sql/register app.ts`; for tools that don't support content mappers, run `hyper-sql emit` (or `hyper-sql emit --extensionless` for extensionless schema imports) to generate `q.sql.gen.ts` files.
 
 ## Rules that prevent build failures
 
@@ -30,6 +30,7 @@ Configure hyper-sql inside `contentMappers` in `tsconfig.json`: see [a SQLite pr
 - **Query annotations** (`-- @tag` in `.sql` files; unused/redundant tags are errors):
   - `-- @name fn` splits multiple statements in one file into named exports (`@import` may stand at the top; statement tags go directly below their `-- @name`).
   - `-- @one` returns `Row | undefined` (throws on 2+ rows; `SELECT` only, never on writes), `-- @many` returns `Row[]` (default for `SELECT`/`RETURNING`), `-- @exec` returns `{ changes, lastInsertRowid }` (SQLite) or `{ changes }` (Postgres).
+  - `-- @write` marks a statement as `Query.writes = true` (e.g., a `SELECT` calling a volatile function), alongside automatic AST detection of DML, DML CTEs, and Postgres `FOR UPDATE`/`FOR SHARE` row-locking `SELECT`s.
   - `-- @param p: T`, `-- @col c: T`, and `-- @import { T } from './x.ts'` type expressions or narrow `null` (verified at runtime).
 - **Schema annotations** (`schema.sql`): put `-- @type T [check fn] [from './x.ts']` on the column's starting line for branded types, literal unions, SQLite `boolean`/`bigint`, Postgres `int8`→`number` or `timestamptz`→`Date`, or JSON with a runtime type guard.
 - **Dynamic SQL blocks** (valid SQL comments, non-nested, all variants verified by `pull`):
@@ -38,6 +39,7 @@ Configure hyper-sql inside `contentMappers` in `tsconfig.json`: see [a SQLite pr
   - `/*sort :p a = x | b = y*/ x /*end*/` type-safe `ORDER BY` (body must match the first choice).
 - **Nested JSON rows**: `json_group_array(json_object(...))` (SQLite) and `json_agg(json_build_object(...))` (Postgres) infer and validate nested object arrays automatically—use `coalesce(json_agg(...), '[]')` on Postgres for a non-null array.
 - **Multi-row inserts & Postgres `MERGE`**: insert dynamic lists via `INSERT ... SELECT value FROM json_each(:xs)` (SQLite) or `SELECT unnest(:xs::text[])` (Postgres), with optional `RETURNING`. Postgres 15+ `MERGE` (17+ with `RETURNING` and `merge_action()`) is fully typed without dynamic blocks.
+- **Options & runtime**: set `columnCase: 'preserve' | 'camel'` in `tsconfig.json` to map `snake_case` columns to `camelCase` row properties. Generated query functions and `unchecked()` accept an optional 3rd `options?: QueryOptions` (`{ signal?: AbortSignal }`); `SqlDb` implements `Disposable` (`using db = sqlite(raw)` with a bounded 512-entry LRU statement cache per read mode); Postgres supports `await using tx = await db.beginTransaction()` (`PgTx` `AsyncDisposable`) and `hyper-pg/sql` (`createPgSqlDb`).
 
 See [references/files.md](references/files.md) and [references/types-and-options.md](references/types-and-options.md) for full rules and runnable examples.
 
@@ -45,9 +47,10 @@ See [references/files.md](references/files.md) and [references/types-and-options
 
 | Topic | File |
 |---|---|
+| Full runtime API, adapters, `unchecked`, CLI flags, and `tsconfig.json` options | [API.md](../../API.md) |
 | Writing query files: names, result annotations, `@param`, `@col`, conditional filters, flags, sorts, list parameters, optional `SET`/`INSERT` columns, `unchecked` | [references/files.md](references/files.md) |
 | Running `hyper-sql pull`, committing `sql.lock`, `STRICT` tables, and CI checks with `pull --check` | [references/pull-and-lock.md](references/pull-and-lock.md) |
-| Column TypeScript types, `@type` annotations, and project options (`int8`, `timestamp`, arrays, SQLite integers) | [references/types-and-options.md](references/types-and-options.md) |
-| Every build and pull error code (`HSQL1001`–`HSQL9007`), its cause, and its fix | [references/problems.md](references/problems.md) |
+| Column TypeScript types, `@type` annotations, and project options (`int8`, `timestamp`, `columnCase`, arrays, SQLite integers) | [references/types-and-options.md](references/types-and-options.md) |
+| Every build and pull error code (`HSQL1001`–`HSQL9008`), its cause, and its fix | [references/problems.md](references/problems.md) |
 
-Before using a feature, check its linked example—each link opens a small, runnable project that builds and passes end to end.
+Before using a feature, check its linked example in the GitHub repository or the online playground—each link opens a small, runnable project that builds and passes end to end.
