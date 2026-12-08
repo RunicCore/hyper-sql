@@ -1,24 +1,23 @@
 # @exprtlabs/hyper-sql API Reference
 
-Complete public API reference for `@exprtlabs/hyper-sql` runtime adapters, generated query functions, columnar decoding, dynamic SQL, error codes, CLI commands, `tsconfig.json` options, and SQL annotations.
+Complete public API reference for `@exprtlabs/hyper-sql` runtime adapters, generated query functions, dynamic SQL, error codes, CLI commands, `tsconfig.json` options, and SQL annotations.
 
 ## Table of Contents
 
 1. [Package Entrypoints](#1-package-entrypoints)
 2. [Runtime Adapters & Options](#2-runtime-adapters--options)
 3. [Generated Query Functions & `Query` Metadata](#3-generated-query-functions--query-metadata)
-4. [Columnar Batch Decoding (`decodeColumns`)](#4-columnar-batch-decoding-decodecolumns)
-5. [Dynamic Runtime SQL (`unchecked`)](#5-dynamic-runtime-sql-unchecked)
-6. [Error Classes & Error Code Catalog](#6-error-classes--error-code-catalog)
-7. [CLI (`hyper-sql pull` & `hyper-sql emit`)](#7-cli-hyper-sql-pull--hyper-sql-emit)
-8. [Configuration (`tsconfig.json` `contentMappers`)](#8-configuration-tsconfigjson-contentmappers)
-9. [SQL Annotations & Dynamic SQL Blocks](#9-sql-annotations--dynamic-sql-blocks)
+4. [Dynamic Runtime SQL (`unchecked`)](#4-dynamic-runtime-sql-unchecked)
+5. [Error Classes & Error Code Catalog](#5-error-classes--error-code-catalog)
+6. [CLI (`hyper-sql pull` & `hyper-sql emit`)](#6-cli-hyper-sql-pull--hyper-sql-emit)
+7. [Configuration (`tsconfig.json` `contentMappers`)](#7-configuration-tsconfigjson-contentmappers)
+8. [SQL Annotations & Dynamic SQL Blocks](#8-sql-annotations--dynamic-sql-blocks)
 
 ## 1. Package Entrypoints
 
 | Subpath | Purpose |
 | --- | --- |
-| `@exprtlabs/hyper-sql` | Runtime adapters (`sqlite`, `postgres`, `pgTypes`), `unchecked`, `decodeColumns`, error classes (`SqlDecodeError`, `SqlParamError`, `SqlTransactionError`), typed read/bind helpers, and runtime TypeScript interfaces (`SqlDb`, `PgDb`, `PgTx`, `Query`, `QueryOptions`, `PostgresOptions`, `PgClient`, `SqliteHandle`, `ColumnBatch`, etc.). |
+| `@exprtlabs/hyper-sql` | Runtime adapters (`sqlite`, `postgres`, `pgTypes`), `unchecked`, error classes (`SqlDecodeError`, `SqlParamError`, `SqlTransactionError`), typed read/bind helpers, and runtime TypeScript interfaces (`SqlDb`, `PgDb`, `PgTx`, `Query`, `QueryOptions`, `PgClient`, `PgQuery`, `SqliteHandle`, `SqliteStatement`, `SqliteColumn`, `Cell`, etc.). |
 | `@exprtlabs/hyper-sql/check` | Type-only helper module imported by generated `.sql` modules (`Problem`, `Fits`, `Proves`, `Takes`, `Checked`, `Guards`, plus `SqlDb`, `PgDb`, `QueryOptions`, `SqlValue`). Emits zero runtime code. |
 | `@exprtlabs/hyper-sql/register` | Node 24+ module loader hook for running `.sql` imports directly without a build step: `node --import @exprtlabs/hyper-sql/register app.ts`. |
 
@@ -45,7 +44,7 @@ const { changes, lastInsertRowid } = deleteBook(db, { isbn: '978-0-00-000001-7' 
 Key behaviors:
 - **`Disposable` (`[Symbol.dispose]()`):** Finalizes and clears cached prepared statements without closing the caller-owned `DatabaseSync` handle.
 - **Bounded LRU prepared statement cache:** Maintains a bounded 512-entry LRU cache per read mode (`readBigInts: false` and `readBigInts: true`). Evicted statements are finalized cleanly.
-- **Selective unboxed-integer fast path (`readBigInts: false`):** Queries with no `bigint` or `ANY` output columns emit `readBigInts: false` so SQLite returns unboxed JavaScript `number` values. If a row unexpectedly contains an integer outside JavaScript's safe integer range (±2⁵³), `sqlite(...)` transparently falls back to `setReadBigInts(true)` so decoding still throws `SqlDecodeError` instead of silently losing precision.
+- **Selective unboxed-integer fast path (`readBigInts: false`):** Read-only queries with no `bigint` or `ANY` output columns emit `readBigInts: false` so SQLite returns unboxed JavaScript `number` values. Write and `@exec` queries always use `readBigInts: true` so a 64-bit `lastInsertRowid` or `RETURNING` value never triggers a retry. If a read-only row unexpectedly contains an integer outside JavaScript's safe integer range (±2⁵³), `sqlite(...)` transparently falls back to `setReadBigInts(true)` so decoding still throws `SqlDecodeError` instead of silently losing precision.
 - **Cancellation (`QueryOptions.signal`):** Checks `options?.signal?.throwIfAborted()` before executing `all`, `one`, or `run`.
 
 ```ts
@@ -62,7 +61,7 @@ export interface SqlDb extends Disposable {
 }
 ```
 
-### `postgres(client: PgClient, options?: PostgresOptions): PgDb`
+### `postgres(client: PgClient): PgDb`
 
 Wraps a single Postgres connection (such as `pg.Client` or a client checked out from `pg.Pool`) into an asynchronous `PgDb`.
 
@@ -91,32 +90,39 @@ const booked = await db.transaction(async (tx) => {
 ```
 
 Key behaviors:
-- **`PostgresOptions` (`{ binary?: boolean }`):** Pass `{ binary: true }`—or pass a client exposing `binaryMode: true`—to send binary-format array queries without text `getTypeParser` overrides. Native `number`, `bigint`, `boolean`, `Date`, `Uint8Array`, and `string` cells decode directly.
-- **`pgTypes` (`PgTypeParsers`):** Exported type-parser object passed automatically by `postgres(client)` in text mode so `int8`, `numeric`, and date/timestamp columns arrive in the exact format hyper-sql's decoders expect.
+- **`pgTypes` (`PgTypeParsers`):** Exported type-parser object passed automatically by `postgres(client)` so `int8`, `numeric`, and date/timestamp columns arrive in the exact format hyper-sql's decoders expect.
 - **Transactions (`transaction` & `beginTransaction`):**
   - `db.transaction(body, options?)` sends `BEGIN`, passes a scoped `tx: PgDb`, sends `COMMIT` on return, or sends `ROLLBACK` and rethrows on error.
   - `db.beginTransaction(options?): Promise<PgTx>` opens an explicit `AsyncDisposable` transaction handle with `tx.commit(options?)` and `tx.rollback(options?)`. Exiting the `await using` block without committing rolls the transaction back automatically.
   - Calling `db` directly while a transaction is open, reusing `tx` after it ends, nesting `transaction()`/`beginTransaction()`, or swallowing a failed statement inside a transaction throws `SqlTransactionError`.
-- **`AsyncDisposable` (`[Symbol.asyncDispose]()`):** `PgDb` and `PgTx` implement `AsyncDisposable`. Disposing an active `PgTx` sends `ROLLBACK` and releases the connection guard; disposing the root handle is a no-op so caller-owned connections remain open.
+- **`AsyncDisposable` (`[Symbol.asyncDispose]()`):** `PgTx` implements `AsyncDisposable`. Disposing an active `PgTx` sends `ROLLBACK` and releases the connection guard; root `PgDb` is not `AsyncDisposable`, leaving caller-owned connections open.
 
 ```ts
-export interface PostgresOptions {
-  readonly binary?: boolean
+export interface PgQuery {
+  readonly text: string
+  readonly values: readonly SqlValue[]
+  readonly rowMode: 'array'
+  readonly types: PgTypeParsers
+  readonly signal?: AbortSignal
 }
 
-export interface PgDb extends AsyncDisposable {
+export interface PgClient {
+  query(config: PgQuery): Promise<PgResult>
+}
+
+export interface PgDb {
   readonly dialect: 'postgres'
   all(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<SqlOutput[][]>
   one(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<SqlOutput[] | undefined>
   run(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<{ changes: number }>
   transaction<T>(body: (tx: PgDb) => Promise<T>, options?: QueryOptions): Promise<T>
-  beginTransaction(options?: QueryOptions | AbortSignal): Promise<PgTx>
-  [Symbol.asyncDispose](): Promise<void>
+  beginTransaction(options?: QueryOptions): Promise<PgTx>
 }
 
-export interface PgTx extends PgDb {
+export interface PgTx extends PgDb, AsyncDisposable {
   commit(options?: QueryOptions): Promise<void>
   rollback(options?: QueryOptions): Promise<void>
+  [Symbol.asyncDispose](): Promise<void>
 }
 ```
 
@@ -175,65 +181,9 @@ export interface Query {
 | `name` | Statement identifier (`path` or `path#name`) used in runtime error messages. |
 | `text` | Pre-numbered SQL text (`?1…` on SQLite, `$1…` on Postgres). |
 | `writes` | `true` for DML statements, DML CTEs, Postgres row-locking `SELECT ... FOR [NO KEY] UPDATE` / `FOR [KEY] SHARE` (including nested sub-`SELECT`s), or any statement annotated with `-- @write`. Routing adapters can use this flag to direct reads to replicas and writes/locks to primary. |
-| `readBigInts` | Emitted as `false` on SQLite queries with no `bigint` or `ANY` output columns to enable the unboxed `number` fast path; omitted (default `true`) otherwise. |
+| `readBigInts` | Emitted as `false` on read-only SQLite queries with no `bigint` or `ANY` output columns to enable the unboxed `number` fast path; omitted (default `true`) on write/`@exec` statements or queries with `bigint`/`ANY` outputs. |
 
-## 4. Columnar Batch Decoding (`decodeColumns`)
-
-Decodes array-mode rows (`SqlOutput[][]`) directly into typed arrays with optional null bitmaps (`Uint8Array`, `1` = `NULL`, `0` = present) and zero per-row object allocations.
-
-```ts
-export type ColumnKind = 'f64' | 'f32' | 'i32' | 'u32' | 'u8' | 'i64' | 'bool' | 'str'
-
-export interface ColumnSpec {
-  readonly name: string
-  readonly kind: ColumnKind
-  readonly nullable?: boolean
-}
-
-export type DecodedColumn =
-  | { readonly name: string; readonly kind: 'f64'; readonly data: Float64Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'f32'; readonly data: Float32Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'i32'; readonly data: Int32Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'u32'; readonly data: Uint32Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'u8'; readonly data: Uint8Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'i64'; readonly data: BigInt64Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'bool'; readonly data: Uint8Array; readonly nulls: Uint8Array | undefined }
-  | { readonly name: string; readonly kind: 'str'; readonly data: string[]; readonly nulls: Uint8Array | undefined }
-
-export interface ColumnBatch {
-  readonly length: number
-  readonly columns: readonly DecodedColumn[]
-}
-
-export function decodeColumns(
-  rows: readonly (readonly SqlOutput[])[],
-  specs: readonly ColumnSpec[],
-  q?: Query,
-): ColumnBatch
-```
-
-Example:
-
-```ts
-import { decodeColumns } from '@exprtlabs/hyper-sql'
-
-const q = { name: 'metrics', text: 'SELECT id, score, active, tag FROM metrics', writes: false }
-const rows = db.all(q, [])
-const batch = decodeColumns(
-  rows,
-  [
-    { name: 'id', kind: 'i64' },
-    { name: 'score', kind: 'f64', nullable: true },
-    { name: 'active', kind: 'bool' },
-    { name: 'tag', kind: 'str' },
-  ],
-  q,
-)
-// batch.length === rows.length
-// batch.columns[0].data is BigInt64Array; batch.columns[1].nulls is Uint8Array
-```
-
-## 5. Dynamic Runtime SQL (`unchecked`)
+## 4. Dynamic Runtime SQL (`unchecked`)
 
 For queries whose table name, column list, or full SQL string is only known at runtime, `unchecked` executes the SQL against a `SqlDb` or `PgDb` and validates every returned row through your `decode` function:
 
@@ -276,7 +226,7 @@ const rows = unchecked<CountRow>(
 )
 ```
 
-## 6. Error Classes & Error Code Catalog
+## 5. Error Classes & Error Code Catalog
 
 ### Runtime Error Classes
 
@@ -302,7 +252,7 @@ Mapper errors appear in TypeScript as `Problem<"HSQLxxxx: ...">` diagnostics anc
 | `HSQL8001`–`HSQL8010` | Pull | Schema, `STRICT`, database prepare errors, `DATABASE_URL`, Postgres parameter types |
 | `HSQL9001`–`HSQL9008` | Options | `contentMappers` options in `tsconfig.json` |
 
-## 7. CLI (`hyper-sql pull` & `hyper-sql emit`)
+## 6. CLI (`hyper-sql pull` & `hyper-sql emit`)
 
 ```sh
 hyper-sql pull [--check] [-p tsconfig.json]
@@ -312,28 +262,26 @@ hyper-sql emit [--extensionless] [-p tsconfig.json]
 - **`hyper-sql pull`:** Loads `schema.sql` into a scratch database (`:memory:` on SQLite; a rolled-back transaction against `DATABASE_URL` on Postgres), prepares every statement without executing it, and writes `sql.lock`. Pass `--check` in CI to exit `0` when fresh or `1` when stale without modifying files. Exit codes: `0` success, `1` schema/query/lock/config error, `2` invalid CLI arguments.
 - **`hyper-sql emit`:** Generates a `.sql.gen.ts` module next to every `.sql` file (including `schema.sql`) for bundlers, test runners, or compilers without TypeScript 7.1 content-mapper support. Unchanged `.sql.gen.ts` files are skipped to preserve file mtimes, and stale `.sql.gen.ts` files whose source `.sql` files were deleted are removed automatically. Pass `--extensionless` to emit schema imports without the `.ts` suffix for extensionless ESM/bundler setups.
 
-## 8. Configuration (`tsconfig.json` `contentMappers`)
+## 7. Configuration (`tsconfig.json` `contentMappers`)
 
 ```json
 {
-  "compilerOptions": {
-    "contentMappers": [
-      {
-        "package": "@exprtlabs/hyper-sql",
-        "extensions": [".sql"],
-        "options": {
-          "dialect": "postgres",
-          "schema": "db/schema.sql",
-          "lock": "sql.lock",
-          "columnCase": "camel",
-          "types": {
-            "int8": "bigint",
-            "timestamp": "string"
-          }
+  "contentMappers": [
+    {
+      "package": "@exprtlabs/hyper-sql",
+      "extensions": [".sql"],
+      "options": {
+        "dialect": "postgres",
+        "schema": "db/schema.sql",
+        "lock": "sql.lock",
+        "columnCase": "camel",
+        "types": {
+          "int8": "bigint",
+          "timestamp": "string"
         }
       }
-    ]
-  },
+    }
+  ],
   "include": ["src", "db/schema.sql"]
 }
 ```
@@ -347,7 +295,7 @@ hyper-sql emit [--extensionless] [-p tsconfig.json]
 | `columnCase` | `"preserve" \| "camel"` | `"preserve"` | Converts `snake_case` output column names into `camelCase` properties on generated `Row` types when `"camel"` (reports a duplicate-column error on collisions). |
 | `types` | `{ int8?: "bigint" \| "number"; timestamp?: "string" \| "Date" }` | `{ int8: "bigint", timestamp: "string" }` | Postgres project-wide overrides for `int8` (including `count(*)`) and `timestamp`/`timestamptz`. Accepted and ignored on SQLite. |
 
-## 9. SQL Annotations & Dynamic SQL Blocks
+## 8. SQL Annotations & Dynamic SQL Blocks
 
 ### Query & Schema Annotations
 

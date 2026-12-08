@@ -2154,11 +2154,12 @@ export const rows: readonly Row[] = [
           'INSERT INTO items (n, raw) VALUES (:n, :raw) RETURNING id, n',
         ].join('\n')
         const stmts = queryFile(sql).statements
+        const noCols: LockColumn[] = []
         const lock = lockOf(schema, 'sqlite', 'items(id:INTEGER!=, n:INTEGER!, raw:ANY!)', {
           'src/big.sql#fastRead': { hash: sqlHash(HASH_HOST, stmts[0]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
           'src/big.sql#bigRead': { hash: sqlHash(HASH_HOST, stmts[1]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
           'src/big.sql#anyRead': { hash: sqlHash(HASH_HOST, stmts[2]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'raw', table: 'items', column: 'raw', type: 'ANY' }] },
-          'src/big.sql#writeExec': { hash: sqlHash(HASH_HOST, stmts[3]?.tokens ?? []), columns: [] },
+          'src/big.sql#writeExec': { hash: sqlHash(HASH_HOST, stmts[3]?.tokens ?? []), columns: noCols },
           'src/big.sql#writeReturning': { hash: sqlHash(HASH_HOST, stmts[4]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
         })
         return { ...base, files: { '/p/db/schema.sql': schema, '/p/sql.lock': lock }, transform: { fileName: '/p/src/big.sql', content: sql } }

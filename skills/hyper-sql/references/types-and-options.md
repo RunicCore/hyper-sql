@@ -37,20 +37,20 @@ Nullable columns map to `T | null`. Query-level nullability (outer joins, `ROLLU
 
 ## Options that change a type
 
-- **`int8` as `number` (Postgres):** Set `"types": { "int8": "number" }` to map all `int8` columns and `count(*)` to `number`; values outside JavaScript's safe integer range (±2⁵³) throw at runtime ([int8 as number](../../../examples/postgres/int8-number/main.ts)). Keep the default `bigint` if your IDs or counts can exceed 2⁵³ ([int8 as bigint](../../../examples/postgres/int8-bigint/main.ts)).
-- **`timestamp` as `Date` (Postgres):** Set `"types": { "timestamp": "Date" }` to decode and bind `timestamp` and `timestamptz` columns as UTC `Date` objects ([timestamp as Date](../../../examples/postgres/timestamp-date/main.ts)).
-- **64-bit `bigint` on SQLite:** SQLite stores `INTEGER` values as 64-bit signed integers. Add `-- @type bigint` on a column in `schema.sql` to read and bind values beyond ±2⁵³ without precision loss ([bigint](../../../examples/sqlite/bigint/main.ts)). Without it, `INTEGER` maps to `number` and throws on unsafe values.
+- **`int8` as `number` (Postgres):** Set `"types": { "int8": "number" }` to map all `int8` columns and `count(*)` to `number`; values outside JavaScript's safe integer range (±2⁵³) throw at runtime ([int8 as number](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/int8-number/main.ts)). Keep the default `bigint` if your IDs or counts can exceed 2⁵³ ([int8 as bigint](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/int8-bigint/main.ts)).
+- **`timestamp` as `Date` (Postgres):** Set `"types": { "timestamp": "Date" }` to decode and bind `timestamp` and `timestamptz` columns as UTC `Date` objects ([timestamp as Date](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/timestamp-date/main.ts)).
+- **64-bit `bigint` on SQLite:** SQLite stores `INTEGER` values as 64-bit signed integers. Add `-- @type bigint` on a column in `schema.sql` to read and bind values beyond ±2⁵³ without precision loss ([bigint](https://github.com/RunicCore/hyper-sql/blob/master/examples/sqlite/bigint/main.ts)). Without it, `INTEGER` maps to `number` and throws on unsafe values.
 
 ## @type annotations in schema.sql
 
 Add `-- @type T` (or `-- @type T from './file.ts'`) on the line where a column begins in `schema.sql` to type that column across every query. Annotations must be compatible with what the database type actually proves:
 
-- The base type itself, a branded version of it, or a union of string/number literals (verified at runtime on every read): [SQLite annotations](../../../examples/sqlite/annotations/main.ts), [Postgres annotations](../../../examples/postgres/annotations/main.ts).
+- The base type itself, a branded version of it, or a union of string/number literals (verified at runtime on every read): [SQLite annotations](https://github.com/RunicCore/hyper-sql/blob/master/examples/sqlite/annotations/main.ts), [Postgres annotations](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/annotations/main.ts).
 - Postgres `int8` as `number`, or `timestamp`/`timestamptz` as `Date`.
-- SQLite `INTEGER` as `boolean` (expects `0` or `1`; any other value throws): [integer booleans](../../../examples/sqlite/integer-booleans/main.ts).
+- SQLite `INTEGER` as `boolean` (expects `0` or `1`; any other value throws): [integer booleans](https://github.com/RunicCore/hyper-sql/blob/master/examples/sqlite/integer-booleans/main.ts).
 - SQLite `INTEGER` as `bigint`.
-- JSON text (`TEXT` on SQLite, `json` or `jsonb` on Postgres) as any TypeScript type with a runtime type guard: `-- @type Settings check isSettings from './settings.ts'`: [SQLite JSON check](../../../examples/sqlite/json-check/main.ts), [Postgres JSON check](../../../examples/postgres/json-check/main.ts).
-- Postgres enums are typed automatically and need no annotation: [enums](../../../examples/postgres/enums/main.ts).
+- JSON text (`TEXT` on SQLite, `json` or `jsonb` on Postgres) as any TypeScript type with a runtime type guard: `-- @type Settings check isSettings from './settings.ts'`: [SQLite JSON check](https://github.com/RunicCore/hyper-sql/blob/master/examples/sqlite/json-check/main.ts), [Postgres JSON check](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/json-check/main.ts).
+- Postgres enums are typed automatically and need no annotation: [enums](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/enums/main.ts).
 
 Incompatible annotations fail at compile time right on the annotation line. `-- @col` and `-- @param` overrides follow the same compatibility rules.
 
@@ -89,8 +89,8 @@ CREATE TABLE flights (
 
 ## Arrays
 
-Postgres array columns decode as `(T | null)[]`. If you know an array column never contains `NULL` elements, narrow it with `-- @col name: T[]`—any unexpected `NULL` element will then throw at runtime. See [arrays](../../../examples/postgres/arrays/main.ts).
+Postgres array columns decode as `(T | null)[]`. If you know an array column never contains `NULL` elements, narrow it with `-- @col name: T[]`—any unexpected `NULL` element will then throw at runtime. See [arrays](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/arrays/main.ts).
 
-Array parameters don't need annotations: assigning or comparing against a `text[]` column, or casting like `:ids::int8[]`, automatically types the parameter as `(T | null)[]` and binds it as a Postgres array literal. `null` elements bind as SQL `NULL`, while the literal string `"NULL"` stays quoted text. This works for numbers, strings, booleans, and enum labels. Arrays of JSON—or arrays of timestamps when `"timestamp": "Date"` is enabled—aren't supported directly; pass them as `:p::text[]` and cast in SQL. See [array parameters](../../../examples/postgres/array-params/main.ts).
+Array parameters don't need annotations: assigning or comparing against a `text[]` column, or casting like `:ids::int8[]`, automatically types the parameter as `(T | null)[]` and binds it as a Postgres array literal. `null` elements bind as SQL `NULL`, while the literal string `"NULL"` stays quoted text. This works for numbers, strings, booleans, and enum labels. Arrays of JSON—or arrays of timestamps when `"timestamp": "Date"` is enabled—aren't supported directly; pass them as `:p::text[]` and cast in SQL. See [array parameters](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/array-params/main.ts).
 
-To filter by a list of values, use `col = ANY(:list)`, which types `:list` as `T[]` matching the column. See [any-list](../../../examples/postgres/any-list/main.ts).
+To filter by a list of values, use `col = ANY(:list)`, which types `:list` as `T[]` matching the column. See [any-list](https://github.com/RunicCore/hyper-sql/blob/master/examples/postgres/any-list/main.ts).

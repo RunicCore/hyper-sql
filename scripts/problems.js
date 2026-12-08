@@ -63,7 +63,7 @@ function section(r) {
   }
   const code = codeBlock(r.id)
   const printed = readme.replace(/^Error: (.*)$/m, (_m, line) => 'Example output: `' + line.replaceAll('`', "'") + '`\n\n' + code.trimEnd()) // the line and failing file of this example, apart from the general form above
-  return head + printed + '\n\nExample: [examples/errors/' + r.id + '](../../../examples/errors/' + r.id + '/README.md)\n\n'
+  return head + printed + '\n\nExample: [examples/errors/' + r.id + '](https://github.com/RunicCore/hyper-sql/blob/master/examples/errors/' + r.id + '/README.md)\n\n'
 }
 
 const check = process.argv[2] === '--check'
