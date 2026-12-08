@@ -4,6 +4,12 @@
 import { numberIfSafe, rowsError } from './decode.ts'
 import type { Query, QueryOptions, SqlDb, SqlOutput, SqlValue, SqliteHandle, SqliteStatement } from './types.ts'
 
+const MAX_CACHED_STATEMENTS = 512
+
+function isOverflowRetry(wantBigInts: boolean, e: unknown): boolean {
+  return !wantBigInts && e instanceof RangeError
+}
+
 function finalizeStatement(stmt: SqliteStatement): void {
   if (typeof stmt[Symbol.dispose] === 'function') stmt[Symbol.dispose]?.()
   else if (typeof stmt.dispose === 'function') stmt.dispose()
@@ -22,7 +28,18 @@ class SqliteDb implements SqlDb {
   private statement(text: string, readBigInts: boolean): SqliteStatement {
     const cache = readBigInts ? this.bigintStatements : this.fastStatements
     const kept = cache.get(text)
-    if (kept !== undefined) return kept
+    if (kept !== undefined) {
+      cache.delete(text)
+      cache.set(text, kept)
+      return kept
+    }
+    if (cache.size >= MAX_CACHED_STATEMENTS) {
+      for (const [oldKey, oldStmt] of cache) {
+        cache.delete(oldKey)
+        finalizeStatement(oldStmt)
+        break
+      }
+    }
     const made = this.db.prepare(text)
     // When readBigInts is false, SQLite returns unboxed IEEE-754 numbers for INTEGERs in the safe range (avoiding bigint heap allocs).
     // When true (default), an INTEGER above 2^53 reaches the reads exact so decode.ts throws SqlDecodeError or int64 reads it.
@@ -38,7 +55,7 @@ class SqliteDb implements SqlDb {
     try {
       return this.statement(q.text, wantBigInts).all(...params)
     } catch (e) {
-      if (wantBigInts || !(e instanceof RangeError)) throw e
+      if (!isOverflowRetry(wantBigInts, e)) throw e
       return this.statement(q.text, true).all(...params)
     }
   }
@@ -69,7 +86,7 @@ class SqliteDb implements SqlDb {
     try {
       r = this.statement(q.text, wantBigInts).run(...params)
     } catch (e) {
-      if (wantBigInts || !(e instanceof RangeError)) throw e
+      if (!isOverflowRetry(wantBigInts, e)) throw e
       r = this.statement(q.text, true).run(...params)
     }
     const changes = numberIfSafe(r.changes) // bigints when setReadBigInts(true): a safe one is the number it was before

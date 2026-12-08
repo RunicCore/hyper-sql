@@ -41,7 +41,7 @@ interface Connection {
   tx: PgHandle | undefined
 }
 
-class PgHandle implements PgTx {
+class PgHandle implements PgDb, PgTx {
   readonly dialect = 'postgres'
   private readonly client: PgClient
   private readonly connection: Connection

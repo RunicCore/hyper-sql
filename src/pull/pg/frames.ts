@@ -62,8 +62,8 @@ class Writer {
   cstr(s: string): this {
     // Worst-case UTF-8 byte length is 3 bytes per UTF-16 code unit, plus 1 NUL terminator.
     this.ensure(s.length * 3 + 1)
-    const { written } = ENCODER.encodeInto(s, this.buf.subarray(this.len))
-    this.len += written
+    const enc = ENCODER.encodeInto(s, this.buf.subarray(this.len))
+    this.len += enc.written
     this.buf[this.len++] = 0
     return this
   }

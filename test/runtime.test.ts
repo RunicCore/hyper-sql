@@ -13,7 +13,7 @@ import type { Piece } from '../src/runtime/render.ts'
 import { SqlTransactionError, pgTypes, postgres } from '../src/runtime/postgres.ts'
 import { sqlite } from '../src/runtime/sqlite.ts'
 import { unchecked } from '../src/runtime/unchecked.ts'
-import type { PgClient, PgDb, PgQuery, PgResult, Query, SqlOutput, SqliteHandle, SqliteStatement } from '../src/runtime/types.ts'
+import type { PgClient, PgDb, PgQuery, PgResult, Query, SqlOutput, SqliteColumn, SqliteHandle, SqliteStatement } from '../src/runtime/types.ts'
 import type { SqliteDatabase } from '../src/host.ts'
 import { fakeSha256 } from './fake-sha.ts'
 
@@ -23,6 +23,7 @@ export interface Row {
 }
 
 const Q: Query = { name: 'src/q.sql', text: 'SELECT 1', writes: false }
+const EMPTY_RUN = (): { changes: number | bigint; lastInsertRowid: number | bigint } => ({ changes: 0, lastInsertRowid: 0 })
 
 function strings(list: readonly unknown[]): string[] {
   const out: string[] = []
@@ -257,6 +258,50 @@ export const rows: readonly Row[] = [
         same('digest', h.length, 64)
     },
   },
+  {
+    name: 'sqlite(db) bounds its prepared statement cache to 512 LRU entries and finalizes evicted statements',
+    check: () => {
+      let prepared = 0
+      const disposed: string[] = []
+      const handle: SqliteHandle = {
+        prepare: (sql): SqliteStatement => {
+          const n = ++prepared
+          if (n === 1) {
+            return {
+              columns: (): SqliteColumn[] => [],
+              all: (): ({ [name: string]: SqlOutput } | SqlOutput[])[] => [],
+              run: EMPTY_RUN,
+              setReadBigInts: () => {},
+              setReturnArrays: () => {},
+              [Symbol.dispose]: () => { disposed.push(sql) },
+            }
+          }
+          return {
+            columns: (): SqliteColumn[] => [],
+            all: (): ({ [name: string]: SqlOutput } | SqlOutput[])[] => [],
+            run: EMPTY_RUN,
+            setReadBigInts: () => {},
+            setReturnArrays: () => {},
+            dispose: () => { disposed.push(sql) },
+          }
+        },
+      }
+      const adapter = sqlite(handle)
+      for (let i = 0; i < 513; i++) {
+        adapter.all({ name: 'q' + String(i), text: 'SELECT ' + String(i), writes: false }, [])
+      }
+      const afterFill = [prepared, disposed.length, disposed[0]]
+      adapter.all({ name: 'q1', text: 'SELECT 1', writes: false }, [])
+      const afterHit = [prepared, disposed.length]
+      adapter.all({ name: 'q0', text: 'SELECT 0', writes: false }, [])
+      const afterEvict = [prepared, disposed.length, disposed[1]]
+      adapter.all({ name: 'q1', text: 'SELECT 1', writes: false }, [])
+      return same('fill', afterFill, [513, 1, 'SELECT 0']) ??
+        same('hit promotes MRU', afterHit, [513, 1]) ??
+        same('re-prepare evicts next LRU', afterEvict, [514, 2, 'SELECT 2']) ??
+        same('promoted stays cached', prepared, 514)
+    },
+  },
 ]
 
 export const sqliteRows: readonly SqliteRow[] = [
@@ -410,28 +455,30 @@ export const sqliteRows: readonly SqliteRow[] = [
       record['id'] = 1
       const nonArrayRows: ({ [name: string]: SqlOutput } | SqlOutput[])[] = []
       nonArrayRows.push(record)
-      const nonArrayAdapter = sqlite({
-        prepare: () => ({
-          columns: () => [],
+      const nonArrayHandle: SqliteHandle = {
+        prepare: (): SqliteStatement => ({
+          columns: (): SqliteColumn[] => [],
           all: () => nonArrayRows,
-          run: () => ({ changes: 0, lastInsertRowid: 0 }),
+          run: EMPTY_RUN,
           setReadBigInts: () => {},
           setReturnArrays: () => {},
         }),
-      })
+      }
+      const nonArrayAdapter = sqlite(nonArrayHandle)
       const nonArrayErr = thrown(() => nonArrayAdapter.one(oneQ, [1]))
 
       const boom = new TypeError('driver failure')
       const errModes: boolean[] = []
-      const errAdapter = sqlite({
-        prepare: () => ({
-          columns: () => [],
+      const errHandle: SqliteHandle = {
+        prepare: (): SqliteStatement => ({
+          columns: (): SqliteColumn[] => [],
           all: () => { throw boom },
-          run: () => ({ changes: 0, lastInsertRowid: 0 }),
+          run: EMPTY_RUN,
           setReadBigInts: (enabled) => { errModes.push(enabled) },
           setReturnArrays: () => {},
         }),
-      })
+      }
+      const errAdapter = sqlite(errHandle)
       let caughtErr: unknown
       try { errAdapter.one(oneQ, [1]) } catch (e) { caughtErr = e }
 
@@ -625,7 +672,9 @@ export const asyncRows: readonly AsyncRow[] = [
         binaryMode: true,
         query(config: PgQuery): Promise<PgResult> {
           calls.push(config)
-          return Promise.resolve({ rows: [[9007199254740993n, 42n, true, stamp, 7, 'ok', rawBytes]], rowCount: 1, command: 'SELECT' })
+          const row: SqlOutput[] = [9007199254740993n, 42n, true, stamp, 7, 'ok', rawBytes]
+          const rows: (SqlOutput[] | { [name: string]: SqlOutput })[] = [row]
+          return Promise.resolve({ rows, rowCount: 1, command: 'SELECT' })
         },
       }
       const db = postgres(client)
@@ -668,6 +717,38 @@ export const asyncRows: readonly AsyncRow[] = [
       await pdb[Symbol.asyncDispose]()
       return same('signal', [calls[0]?.signal === liveAc.signal, abortedMsg], [true, 'aborted']) ??
         same('sent', calls.map((c) => c.text), ['SELECT 1', 'BEGIN', 'SELECT 1', 'COMMIT', 'BEGIN', 'SELECT 1', 'ROLLBACK'])
+    },
+  },
+  {
+    name: 'unchecked<Row> forwards QueryOptions.signal on both SQLite and Postgres handles',
+    check: async () => {
+      const deadAc = new AbortController()
+      deadAc.abort(new Error('unchecked-aborted'))
+      let prepareCalls = 0
+      const sqliteHandle: SqliteHandle = {
+        prepare: (): SqliteStatement => {
+          prepareCalls++
+          return {
+            columns: (): SqliteColumn[] => [],
+            all: (): ({ [name: string]: SqlOutput } | SqlOutput[])[] => [],
+            run: EMPTY_RUN,
+            setReadBigInts: () => {},
+            setReturnArrays: () => {},
+          }
+        },
+      }
+      const sqliteDb = sqlite(sqliteHandle)
+      let sqliteMsg = 'no error'
+      try { unchecked(sqliteDb, UNCHECKED_TEXT, [1], readNamed, { signal: deadAc.signal }) } catch (e) { sqliteMsg = e instanceof Error ? e.message : String(e) }
+      const { client, calls } = scripted([{ rows: [[[INT4, '7'], [TEXT, 'x']]], rowCount: 1 }])
+      const pgDb = postgres(client)
+      const pgMsg = await failed(() => unchecked(pgDb, UNCHECKED_TEXT, [1], readNamed, { signal: deadAc.signal }))
+      const pgCallsAfterAbort = calls.length
+      const liveAc = new AbortController()
+      const rows = await unchecked(pgDb, UNCHECKED_TEXT, [1], readNamed, { signal: liveAc.signal })
+      return same('sqlite abort', [sqliteMsg, prepareCalls], ['unchecked-aborted', 0]) ??
+        same('postgres abort', [pgMsg, pgCallsAfterAbort], ['unchecked-aborted', 0]) ??
+        same('postgres forward', [rows, calls[0]?.signal === liveAc.signal], [[{ id: 7, name: 'x' }], true])
     },
   },
 ]

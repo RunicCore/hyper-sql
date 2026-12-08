@@ -53,7 +53,7 @@ const RESERVED = new Set([
   'eval', 'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'implements', 'import', 'in', 'instanceof', 'interface', 'let',
   'new', 'null', 'package', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'true', 'try',
   'typeof', 'var', 'void', 'while', 'with', 'yield',
-  'Checked', 'Fits', 'PgDb', 'Problem', 'Proves', 'SqlDb', 'SqlValue', 'Takes', // the names that the module imports from the check module
+  'Checked', 'Fits', 'PgDb', 'Problem', 'Proves', 'QueryOptions', 'SqlDb', 'SqlValue', 'Takes', // the names that the module imports from the check module
   ...RUNTIME_NAMES, // and from the run time
 ])
 
@@ -171,6 +171,7 @@ function emitStatement(host: Pick<MapperHost, 'sha256'>, env: QueryEnv, m: Virtu
 
   const dialect = env.emit.dialect
   const dbType = m.useDb(dialect)
+  m.useQueryOptions()
   const pieces = sqlPieces(env.emit.dialect, st.tokens)
   const writes = st.write !== undefined || (shaped.kind === 'ok' && statementWrites(shaped.query))
   const b: BodyOf = { fn, at, file: fileName, key: statementKey(env.configDir, fileName, st.name), pieces, result, writes, type, forms, flags: typing.flags }
@@ -180,7 +181,7 @@ function emitStatement(host: Pick<MapperHost, 'sha256'>, env: QueryEnv, m: Virtu
   const signature = (head: string, params: string, returns: string, tail: string): void => {
     m.body.raw(head)
     m.body.atom(fn, at)
-    m.body.raw('(db: ' + dbType + ', p: ' + params + '): ' + returns + tail)
+    m.body.raw('(db: ' + dbType + ', p: ' + params + ', options?: QueryOptions): ' + returns + tail)
   }
   const overloads = (): void => {
     if (!byFlags) return
@@ -447,13 +448,13 @@ function functionBody(env: QueryEnv, m: VirtualModule, content: string, st: Stat
   const wait = dialect === 'postgres' ? 'await ' : '' // a Postgres handle answers with a Promise
   switch (b.result) {
     case 'exec':
-      m.body.raw('  return ' + wait + 'db.run(q, ' + args + ')\n')
+      m.body.raw('  return ' + wait + 'db.run(q, ' + args + ', options)\n')
       break
     case 'one':
-      m.body.raw('  const r = ' + wait + 'db.one(q, ' + args + ')\n  if (r === undefined) return undefined\n' + rowReturns(m, env, st, content, b, proofs))
+      m.body.raw('  const r = ' + wait + 'db.one(q, ' + args + ', options)\n  if (r === undefined) return undefined\n' + rowReturns(m, env, st, content, b, proofs))
       break
     case 'many':
-      m.body.raw('  const rows = ' + wait + 'db.all(q, ' + args + ')\n' + rowArrays(m, env, st, content, b, proofs))
+      m.body.raw('  const rows = ' + wait + 'db.all(q, ' + args + ', options)\n' + rowArrays(m, env, st, content, b, proofs))
       break
     default: return assertNever(b.result)
   }
@@ -508,7 +509,7 @@ export function unreadableQueryModule(fileName: string, content: string, finding
     m.body.raw('export type ' + type + 'Params = any\nexport type ' + type + 'Row = any\n')
     m.body.raw('export declare function ')
     m.body.atom(fn, at)
-    m.body.raw('(db: any, p: any): any\n') // any handle: the project has no lock, so its dialect is not known, and the one Problem is the lock
+    m.body.raw('(db: any, p: any, options?: any): any\n') // any handle: the project has no lock, so its dialect is not known, and the one Problem is the lock
   }
   m.problem(finding.message, finding.at, 0)
   return m.output()

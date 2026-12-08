@@ -1,6 +1,6 @@
 // Columnar batch decoding for analytics queries: decodes `SqlOutput[][]` rows directly into typed-array columns
 // (`Float64Array`, `Float32Array`, `Int32Array`, `Uint32Array`, `Uint8Array`, `BigInt64Array`, `string[]`) matching
-// `@hyperts/threads` `Table` column layout (`f64`, `f32`, `i32`, `u32`, `u8`, `i64`, `bool`, `str`) without per-row object allocations.
+// columnar table layouts (`f64`, `f32`, `i32`, `u32`, `u8`, `i64`, `bool`, `str`) without per-row object allocations.
 import { assertNever } from '../never.ts'
 import { bigint, bool } from './convert.ts'
 import { decodeError, int, real, text } from './decode.ts'

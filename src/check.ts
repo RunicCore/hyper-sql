@@ -41,4 +41,4 @@ export type Fits<Declared extends Solved, Solved> = Declared
 export type Guards<Check extends (value: unknown) => value is Declared, Declared> = Check
 
 // The database handle that a generated query function takes: what `sqlite(db)` gives (src/runtime/sqlite.ts) or `postgres(client)` (src/runtime/postgres.ts), and the type of a bound value.
-export type { PgDb, SqlDb, SqlValue } from './runtime/types.ts'
+export type { PgDb, QueryOptions, SqlDb, SqlValue } from './runtime/types.ts'

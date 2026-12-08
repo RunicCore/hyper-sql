@@ -17,6 +17,7 @@ Annotations are SQL comment lines of the form `-- @tag ...`. Unused or redundant
 | `-- @one` | Returns `Row \| undefined` and throws if a second row is returned. Not allowed on `INSERT`, `UPDATE`, or `DELETE` (even single-row writes): for `INSERT ... RETURNING`, destructure the array with `const [row] = f(db, {...})`. Safe on a `SELECT` filtering by a unique key. |
 | `-- @many` | Returns `Row[]` (the default for `SELECT` and `RETURNING` statements). |
 | `-- @exec` | Returns `{ changes, lastInsertRowid }` on SQLite or `{ changes }` on Postgres (the default for write statements without `RETURNING`). |
+| `-- @write` | Marks the emitted `Query.writes` flag `true` for routing adapters (DML statements, DML CTEs, and Postgres `FOR [NO KEY] UPDATE` / `FOR [KEY] SHARE` row-locking `SELECT`s set `writes: true` automatically). |
 | `-- @param name: T` | Sets the TypeScript type of a parameter that can't be inferred from a column. |
 | `-- @col name: T` | Sets the TypeScript type of an output column that the database can't infer, or narrows away `null` (which the generated code then verifies at runtime on every row). |
 | `-- @import { A } from './x.ts'` | Imports a TypeScript type used by annotations in this file. |
@@ -98,9 +99,15 @@ Queries whose table name, column list, or full SQL string is decided at runtime 
 
 ## Calling generated functions
 
-SQLite queries run synchronously via `sqlite(new DatabaseSync(path))` ([Node with node:sqlite](../../../examples/host/node-sqlite/main.ts)). Postgres queries return promises via `postgres(client)` wrapping your driver's client ([Node with pg](../../../examples/host/node-pg/main.ts)). Wrap Postgres transactions in `db.transaction(async (tx) => ...)` and pass `tx` to each query inside ([transaction](../../../examples/host/transaction/main.ts)).
+SQLite queries run synchronously via `sqlite(new DatabaseSync(path))` ([Node with node:sqlite](../../../examples/host/node-sqlite/main.ts)). `SqlDb` implements `Disposable` (`using db = sqlite(raw)`), finalizing and clearing its bounded 512-entry LRU prepared statement cache per read mode without closing the caller-owned database.
 
-Always pass a parameter object—even `{}` for queries with no parameters: `f(db, {})`.
+Postgres queries return promises via `postgres(client, options?)` wrapping a single connection ([Node with pg](../../../examples/host/node-pg/main.ts)). Pass `{ binary: true }` (or a client exposing `binaryMode: true`) to send binary-format array queries directly; `createPgSqlDb` from `hyper-pg/sql` is also structurally compatible with `PgDb`. Wrap Postgres transactions in `db.transaction(async (tx) => ...)` ([transaction](../../../examples/host/transaction/main.ts)) or open an explicit `AsyncDisposable` handle with `await using tx = await db.beginTransaction()` (`tx.commit()` / `tx.rollback()`, auto-rolling back on scope exit if uncommitted).
+
+Always pass a parameter object—even `{}` for queries with no parameters: `f(db, {})`. Both generated query functions and `unchecked<Row>(db, text, params, decode, options?)` accept an optional third (or fifth) `options?: QueryOptions` argument (`{ signal?: AbortSignal }`) to forward cancellation signals to the database handle.
+
+For analytics workloads, `decodeColumns(rows, specs, q?)` decodes `SqlOutput[][]` rows straight into typed arrays (`Float64Array`, `Float32Array`, `Int32Array`, `Uint32Array`, `Uint8Array`, `BigInt64Array`, `string[]`) with optional null bitmaps and zero per-row object allocations.
+
+Runtime failures throw typed error classes exported from `@exprtlabs/hyper-sql`: `SqlDecodeError` (cell type mismatch, unsafe integer without `-- @type bigint`, multiple rows on `-- @one`, or `unchecked` decode failure), `SqlParamError` (invalid bound parameter before execution), and `SqlTransactionError` (misused or aborted Postgres transaction).
 
 ## A Node app
 

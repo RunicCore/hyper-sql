@@ -96,6 +96,7 @@ const ERROR_TITLES = new Map([
   ['annotation-second-declare', 'Duplicate column annotation'],
   ['annotation-second-name', 'Duplicate statement @name'],
   ['annotation-second-result', 'Duplicate result annotation'],
+  ['annotation-second-write', 'Duplicate @write annotation'],
   ['annotation-sql-before-name', 'SQL before first @name'],
   ['annotation-two-sources', 'Type imported from two files'],
   ['annotation-type-name-taken', 'Type name already in use'],

@@ -247,7 +247,7 @@ export const scriptedRows: readonly ScriptedRow[] = [
     name: 'pg scratch schema: an error of the body is the error that is raised, also when the ROLLBACK after it fails too',
     check: async () => {
       const { session } = scripted([joined([doneFrame(), readyFrame()]), joined([doneFrame(), readyFrame()]), joined([errorFrame('rollback failed'), readyFrame()])])
-      return same('error', await failure(() => inScratchSchema(session, 'CREATE TABLE t (a int)', () => Promise.reject(new Error('body failed')))), 'body failed')
+      return same('error', await failure(() => inScratchSchema(session, 'CREATE TABLE t (a int)', async (): Promise<void> => { throw new Error('body failed') })), 'body failed')
     },
   },
 ]

@@ -11,6 +11,7 @@ Configure these keys inside the `options` object of hyper-sql's `contentMappers`
 | `lock` | Path to the lock file. Defaults to `"sql.lock"`. |
 | `types` | `{ "int8": "bigint" \| "number", "timestamp": "string" \| "Date" }` (both keys optional). Applies to Postgres only; SQLite projects accept and ignore it (use `-- @type bigint` on individual SQLite `INTEGER` columns instead, and dates remain `string`). |
 | `sqliteStrict` | Defaults to `true`, rejecting non-`STRICT` SQLite tables; set `false` to allow them. |
+| `columnCase` | `"preserve"` (default) or `"camel"`. When `"camel"`, converts `snake_case` output column names into `camelCase` properties on generated `Row` types (reports a duplicate-column error on collisions). |
 
 ## Default type map
 

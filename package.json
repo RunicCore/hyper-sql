@@ -12,9 +12,9 @@
   "license": "MIT",
   "type": "module",
   "exports": { ".": { "native": "./src/index.ts", "types": "./dist/src/index.d.ts", "default": "./dist/src/index.js" }, "./check": { "native": "./src/check.ts", "types": "./dist/src/check.d.ts", "default": "./dist/src/check.js" }, "./register": "./bin/register.js" },
-  "files": ["bin", "src", "dist/src", "skills/hyper-sql", "examples"],
+  "files": ["API.md", "bin", "src", "dist/src", "skills/hyper-sql", "examples"],
   "bin": { "hyper-sql": "./bin/hyper-sql.js" },
   "typescript": { "contentMapper": { "exec": ["node", "./bin/mapper.js"], "dynamicConfig": true } },
-  "scripts": { "prepack": "npm run build", "build": "tsc -p tsconfig.json", "test": "tsc -p tsconfig.json && node test/run.js", "examples": "npm run build && node scripts/examples.js", "problems": "npm run build && node scripts/problems.js", "gate": "scripts/stage-gate.sh", "site": "npm run build && vitepress build docs && node scripts/playground.js", "docs:dev": "vitepress dev docs" },
+  "scripts": { "prepack": "npm run build", "build": "tsc -p tsconfig.json && node scripts/fix-dts-extensions.js", "typecheck": "tsc -p tsconfig.json --noEmit", "verify:pack": "node scripts/verify-pack.js", "test": "npm run build && node test/run.js", "examples": "npm run build && node scripts/examples.js", "problems": "npm run build && node scripts/problems.js", "gate": "scripts/stage-gate.sh", "site": "npm run build && vitepress build docs && node scripts/playground.js", "docs:dev": "vitepress dev docs" },
   "devDependencies": { "@electric-sql/pglite": "^0.6.0", "@sqlite.org/sqlite-wasm": "3.54.1-build1", "monaco-editor": "^0.58.0", "pg": "^8.23.1", "typescript": "7.1.0-beta", "typescript6": "npm:typescript@^6.0.3", "vitepress": "1.6.4" }
 }

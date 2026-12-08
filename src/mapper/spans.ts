@@ -68,7 +68,7 @@ class Run {
 }
 
 // The check types that a module may import from '@exprtlabs/hyper-sql/check'.
-export type CheckType = 'Checked' | 'Fits' | 'Guards' | 'PgDb' | 'Problem' | 'Proves' | 'SqlDb' | 'SqlValue' | 'Takes'
+export type CheckType = 'Checked' | 'Fits' | 'Guards' | 'PgDb' | 'Problem' | 'Proves' | 'QueryOptions' | 'SqlDb' | 'SqlValue' | 'Takes'
 
 // A virtual module: an import section and a body. The imports of the check types and of the schema module are written
 // only when the body used them, so that a module never holds an unused import (a project may set noUnusedLocals).
@@ -168,6 +168,11 @@ export class VirtualModule {
   // Call before writing `SqlValue` into the body: it is the type of a bound value (check.ts).
   useSqlValue(): void {
     this.use('SqlValue')
+  }
+
+  // Call before writing `QueryOptions` into the body: per-call query options (check.ts).
+  useQueryOptions(): void {
+    this.use('QueryOptions')
   }
 
   // A Problem at `at`: one exported type alias, `export type _problemN = Problem<"message">` (exported, so that noUnusedLocals adds no second error), whose whole text is an atom.
