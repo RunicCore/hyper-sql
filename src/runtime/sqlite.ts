@@ -6,8 +6,8 @@ import type { Query, QueryOptions, SqlDb, SqlOutput, SqlValue, SqliteHandle, Sql
 
 const MAX_CACHED_STATEMENTS = 512
 
-function isOverflowRetry(wantBigInts: boolean, e: unknown): boolean {
-  return !wantBigInts && e instanceof RangeError
+function isOverflowRetry(q: Query, wantBigInts: boolean, e: unknown): boolean {
+  return !q.writes && !wantBigInts && e instanceof RangeError
 }
 
 function finalizeStatement(stmt: SqliteStatement): void {
@@ -51,11 +51,11 @@ class SqliteDb implements SqlDb {
 
   private rawAll(q: Query, params: readonly SqlValue[], options?: QueryOptions): ({ [name: string]: SqlOutput } | SqlOutput[])[] {
     options?.signal?.throwIfAborted()
-    const wantBigInts = q.readBigInts !== false
+    const wantBigInts = q.writes || q.readBigInts !== false
     try {
       return this.statement(q.text, wantBigInts).all(...params)
     } catch (e) {
-      if (!isOverflowRetry(wantBigInts, e)) throw e
+      if (!isOverflowRetry(q, wantBigInts, e)) throw e
       return this.statement(q.text, true).all(...params)
     }
   }
@@ -81,14 +81,7 @@ class SqliteDb implements SqlDb {
 
   run(q: Query, params: readonly SqlValue[], options?: QueryOptions): { changes: number; lastInsertRowid: number | bigint } {
     options?.signal?.throwIfAborted()
-    const wantBigInts = q.readBigInts !== false
-    let r: { changes: number | bigint; lastInsertRowid: number | bigint }
-    try {
-      r = this.statement(q.text, wantBigInts).run(...params)
-    } catch (e) {
-      if (!isOverflowRetry(wantBigInts, e)) throw e
-      r = this.statement(q.text, true).run(...params)
-    }
+    const r = this.statement(q.text, true).run(...params)
     const changes = numberIfSafe(r.changes) // bigints when setReadBigInts(true): a safe one is the number it was before
     if (typeof changes !== 'number') throw rowsError(q, 'the database gave a count of changes that is not a safe number')
     return { changes, lastInsertRowid: numberIfSafe(r.lastInsertRowid) }

@@ -14,9 +14,11 @@ import { sha256 } from './host.ts'
 
 type TS = typeof ts
 
-// Where the lib files must be in `typings`: lib.es2022.d.ts and each file that it references.
+// Where the lib files must be in `typings`: lib.es2022.d.ts, lib.esnext.disposable.d.ts, and each file that they reference, plus the minimal AbortSignal lib.
 export const LIB_DIR = '/lib'
 export const LIB = 'lib.es2022.d.ts'
+export const LIBS = ['lib.es2022.d.ts', 'lib.esnext.disposable.d.ts'] as const
+export const ABORT_SIGNAL_LIB = 'lib.abort-signal.d.ts'
 
 // An error in a generated module is placed in its .sql file by the mapper's spans (originalPlace): `file` is the .sql file, and `start`, `line` and `column` are in its text.
 // A `problem` is a finding of the mapper (a Problem<"message"> that failed its constraint): its `message` is the mapper's message, not TypeScript's error text.
@@ -52,7 +54,7 @@ export function checkProject(tsModule: TS, project: ReadonlyMap<string, string>,
   const read = (name: string): string | undefined => work.get(name) ?? typings.get(name)
   const options: ts.CompilerOptions = {
     target: tsModule.ScriptTarget.ES2022, module: tsModule.ModuleKind.ESNext, moduleResolution: tsModule.ModuleResolutionKind.Bundler,
-    strict: true, noUncheckedIndexedAccess: true, noErrorTruncation: true, noEmit: true, allowImportingTsExtensions: true, lib: [LIB], types: [],
+    strict: true, noUncheckedIndexedAccess: true, noErrorTruncation: true, noEmit: true, allowImportingTsExtensions: true, lib: [...LIBS, ABORT_SIGNAL_LIB], types: [],
   }
   const resolution: ts.ModuleResolutionHost = { fileExists: (name) => read(name) !== undefined, readFile: read, getCurrentDirectory: () => dir }
   const host: ts.LanguageServiceHost = {

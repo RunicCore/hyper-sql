@@ -14,11 +14,6 @@ export interface QueryOptions {
   readonly signal?: AbortSignal
 }
 
-// Adapter options for `postgres(client, options)`.
-export interface PostgresOptions {
-  readonly binary?: boolean
-}
-
 // What SQLite knows of a result column besides its name; null for an expression.
 export interface SqliteColumn {
   readonly column: string | null
@@ -69,7 +64,7 @@ export interface SqlDb extends Disposable {
 // The handle that a generated Postgres query function takes: what `postgres(client)` gives. The same three calls, asynchronous, and a
 // statement has no row id: @exec gives the count of rows that the command changed. `transaction` runs `body` between BEGIN and COMMIT on
 // the one client and gives it `tx`, a handle of this same type, so a generated function runs inside or outside a transaction.
-export interface PgDb extends AsyncDisposable {
+export interface PgDb {
   readonly dialect: 'postgres'
   all(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<SqlOutput[][]>
   one(q: Query, params: readonly SqlValue[], options?: QueryOptions): Promise<SqlOutput[] | undefined>
@@ -77,14 +72,14 @@ export interface PgDb extends AsyncDisposable {
   // COMMIT when `body` returns, ROLLBACK and the same error when it throws. A call while a transaction is open on the client is refused.
   transaction<T>(body: (tx: PgDb) => Promise<T>, options?: QueryOptions): Promise<T>
   // Opens an explicit transaction handle usable with `await using tx = await db.beginTransaction()`: rolls back automatically on scope exit if uncommitted.
-  beginTransaction(options?: QueryOptions | AbortSignal): Promise<PgTx>
-  [Symbol.asyncDispose](): Promise<void>
+  beginTransaction(options?: QueryOptions): Promise<PgTx>
 }
 
 // An explicit AsyncDisposable transaction handle returned by `PgDb.beginTransaction`.
-export interface PgTx extends PgDb {
+export interface PgTx extends PgDb, AsyncDisposable {
   commit(options?: QueryOptions): Promise<void>
   rollback(options?: QueryOptions): Promise<void>
+  [Symbol.asyncDispose](): Promise<void>
 }
 
 // The type parsers that the adapter hands to the client (the `types` of pg's query config): the function that turns the text of a value of
@@ -93,13 +88,12 @@ export interface PgTypeParsers {
   getTypeParser(oid: number, format: string): (text: string) => number | string
 }
 
-// The query config of the pg client that the adapter sends: text with $n marks, the values, rows as arrays, and either text type parsers or binary mode.
+// The query config of the pg client that the adapter sends: text with $n marks, the values, rows as arrays, and text type parsers.
 export interface PgQuery {
   readonly text: string
   readonly values: readonly SqlValue[]
   readonly rowMode: 'array'
-  readonly types?: PgTypeParsers
-  readonly binary?: boolean
+  readonly types: PgTypeParsers
   readonly signal?: AbortSignal
 }
 
@@ -111,6 +105,5 @@ export interface PgResult {
 
 // What a Postgres client must have for the adapter: one connection (not a pool, so a transaction stays on it) with pg's query call.
 export interface PgClient {
-  readonly binaryMode?: boolean
   query(config: PgQuery): Promise<PgResult>
 }

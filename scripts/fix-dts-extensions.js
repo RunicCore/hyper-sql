@@ -136,6 +136,15 @@ export function findRelativeTsSpecifiers(source) {
   return found
 }
 
+const DISPOSABLE_REF = '/// <reference lib="esnext.disposable" />'
+
+export function ensureDisposableLibRef(source) {
+  if ((source.includes('Disposable') || source.includes('Symbol.dispose') || source.includes('Symbol.asyncDispose')) && !source.includes(DISPOSABLE_REF)) {
+    return DISPOSABLE_REF + '\n' + source
+  }
+  return source
+}
+
 export function rewriteDtsSpecifiers(source) {
   const chunks = []
   let copyFrom = 0
@@ -143,9 +152,8 @@ export function rewriteDtsSpecifiers(source) {
     chunks.push(source.slice(copyFrom, start), spec.slice(0, spec.length - 3) + '.js')
     copyFrom = end
   })
-  if (chunks.length === 0) return source
-  chunks.push(source.slice(copyFrom))
-  return chunks.join('')
+  const rewritten = chunks.length === 0 ? source : chunks.concat(source.slice(copyFrom)).join('')
+  return ensureDisposableLibRef(rewritten)
 }
 
 function walkDtsFiles(dir, out) {

@@ -29,6 +29,8 @@ if (problems.length === 0) {
     packed = (info[0]?.files ?? []).map((f) => f.path)
     const packedSet = new Set(packed)
     for (const req of REQUIRED) if (!packedSet.has(req)) problems.push('missing packed file: ' + req)
+    const exampleFiles = packed.filter((p) => p.startsWith('examples/'))
+    if (exampleFiles.length > 0) problems.push('packed tarball must not include examples/ (' + String(exampleFiles.length) + ' file(s), e.g. ' + exampleFiles[0] + ')')
   }
 }
 
@@ -45,6 +47,11 @@ for (const file of distFiles) {
     tsSpecifiers += matches.length
     problems.push(relative(ROOT, file) + ': found ' + String(matches.length) + ' relative .ts specifier(s): ' + matches.join(', '))
   }
+}
+
+const typesDts = join(ROOT, 'dist/src/runtime/types.d.ts')
+if (!readFileSync(typesDts, 'utf8').includes('/// <reference lib="esnext.disposable" />')) {
+  problems.push('dist/src/runtime/types.d.ts: missing /// <reference lib="esnext.disposable" />')
 }
 
 for (const p of problems) console.log('FAIL ' + p)

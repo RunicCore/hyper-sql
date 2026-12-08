@@ -14,7 +14,7 @@ export function paramError(query: string, name: string, want: string): SqlParamE
   return new SqlParamError(query + ': parameter ' + name + ': expected ' + want)
 }
 
-// INTEGER 0 or 1 (SQLite / text PG) or native boolean (binary PG) as a boolean.
+// INTEGER 0 or 1 (SQLite / text PG) or native boolean from native PG drivers (e.g. createPgSqlDb) as a boolean.
 export function bool(v: Cell, q: Query, col: string): boolean {
   if (typeof v === 'boolean') return v
   const n = numberIfSafe(v)
@@ -37,7 +37,7 @@ export function bindBoolOrNull(v: boolean | null, q: Query, name: string): numbe
 
 const INTEGER_TEXT = /^-?\d+$/
 
-// Postgres int8 as a number: the server's text or binary bigint, when its value is in the safe range (Number() of a larger one rounds to a value that is not safe).
+// Postgres int8 as a number: the server's text or native bigint from native PG drivers (e.g. createPgSqlDb), when its value is in the safe range (Number() of a larger one rounds to a value that is not safe).
 export function int8(v: Cell, q: Query, col: string): number {
   if (typeof v === 'bigint') {
     const n = Number(v)
@@ -49,7 +49,7 @@ export function int8(v: Cell, q: Query, col: string): number {
   throw decodeError(q, col, 'an integer in the safe range', v)
 }
 
-// Postgres int8 as a bigint (the type of int8 and of count(*) until the option `types` says number): the server's text or binary bigint, exact.
+// Postgres int8 as a bigint (the type of int8 and of count(*) until the option `types` says number): the server's text or native bigint from native PG drivers (e.g. createPgSqlDb), exact.
 export function bigint(v: Cell, q: Query, col: string): bigint {
   if (typeof v === 'bigint') return v
   if (typeof v === 'string' && INTEGER_TEXT.test(v)) return BigInt(v)
@@ -86,7 +86,7 @@ export function bindInt8OrNull(v: number | null, q: Query, name: string): number
 // A timestamp as the database writes it, 2026-01-02 03:04:05.678+00 or with a T and a Z; with no zone it is UTC.
 const TIMESTAMP = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)(\.\d+)?(Z|[+-]\d\d(?::?\d\d)?)?$/
 
-// A timestamp or timestamptz as a Date, read as UTC (or a native Date from binary PG).
+// A timestamp or timestamptz as a Date, read as UTC (or a native Date from native PG drivers (e.g. createPgSqlDb)).
 export function date(v: Cell, q: Query, col: string): Date {
   if (v instanceof Date && !Number.isNaN(v.getTime())) return v
   const m = typeof v === 'string' ? TIMESTAMP.exec(v) : null

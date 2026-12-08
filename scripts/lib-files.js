@@ -2,7 +2,9 @@
 // fetches into the checker's typings) and scripts/tab-check.js (the same list read from disk), so the two cannot name different lib files.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { LIB } from '../dist/playground/src/check.js'
+import { ABORT_SIGNAL_LIB, LIBS } from '../dist/playground/src/check.js'
+
+const ABORT_SIGNAL_DTS = 'interface AbortSignal { readonly aborted: boolean; readonly reason: any; throwIfAborted(): void; addEventListener(...args: any[]): void; removeEventListener(...args: any[]): void; }\n'
 
 // The files that a .d.ts file of the TS lib names, by `/// <reference lib="es2015" />`.
 const libNames = (file, root) => file.endsWith('.d.ts') ? [...readFileSync(file, 'utf8').matchAll(/<reference lib="([\w.-]+)"/g)].map(([, lib = '']) => join(root, 'lib.' + lib + '.d.ts')) : []
@@ -17,8 +19,8 @@ export function closure(root, entries, names) {
   return [...seen].map((f) => relative(root, f))
 }
 
-// The lib files that the checker reads (check.ts: LIB and each file that it references), under the lib folder of TypeScript 6, in the order that the references reach them.
-export const libFiles = (root) => closure(root, [LIB], libNames)
+// The lib files that the checker reads (check.ts: LIBS and each file that they reference), under the lib folder of TypeScript 6, in the order that the references reach them.
+export const libFiles = (root) => closure(root, [...LIBS], libNames)
 
 // The typings of the in-tab checker (playground/src/pull-check.ts, typingsOf) as text: { lib: { name: text }, package: { path: text } }. The lib files are by name under the lib folder of TypeScript 6,
 // the package's own are package.json and dist/src/**/*.d.ts by path from the repository root. The site writes it as typings.json (the page reads it with one fetch), and tab-check, wasm-examples and
@@ -28,7 +30,10 @@ export function typingsManifest() {
   const text = (file) => readFileSync(file, 'utf8')
   const dts = readdirSync('dist/src', { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.d.ts')).map((e) => join('dist/src', relative('dist/src', join(e.parentPath, e.name)))).sort()
   return {
-    lib: Object.fromEntries(libFiles(TS_LIB).map((f) => [f, text(join(TS_LIB, f))])),
+    lib: {
+      ...Object.fromEntries(libFiles(TS_LIB).map((f) => [f, text(join(TS_LIB, f))])),
+      [ABORT_SIGNAL_LIB]: ABORT_SIGNAL_DTS,
+    },
     package: Object.fromEntries(['package.json', ...dts].map((f) => [f, text(f)])),
   }
 }

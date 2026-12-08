@@ -2136,7 +2136,7 @@ export const rows: readonly Row[] = [
     },
   },
   {
-    name: 'SQLite queries emit readBigInts: false when no output column needs 64-bit bigint or ANY/scalar, and omit it when a column is @col bigint or ANY',
+    name: 'SQLite queries emit readBigInts: false only for read-only queries with safe output columns, and omit it for @col bigint, ANY, writes, or @exec',
     cases: [
       (() => {
         const schema = 'CREATE TABLE items (id INTEGER PRIMARY KEY, n INTEGER NOT NULL, raw ANY NOT NULL) STRICT;\n'
@@ -2148,12 +2148,18 @@ export const rows: readonly Row[] = [
           'SELECT id, n FROM items WHERE id = :id',
           '-- @name anyRead',
           'SELECT id, raw FROM items WHERE id = :id',
+          '-- @name writeExec',
+          'INSERT INTO items (n, raw) VALUES (:n, :raw)',
+          '-- @name writeReturning',
+          'INSERT INTO items (n, raw) VALUES (:n, :raw) RETURNING id, n',
         ].join('\n')
         const stmts = queryFile(sql).statements
         const lock = lockOf(schema, 'sqlite', 'items(id:INTEGER!=, n:INTEGER!, raw:ANY!)', {
           'src/big.sql#fastRead': { hash: sqlHash(HASH_HOST, stmts[0]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
           'src/big.sql#bigRead': { hash: sqlHash(HASH_HOST, stmts[1]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
           'src/big.sql#anyRead': { hash: sqlHash(HASH_HOST, stmts[2]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'raw', table: 'items', column: 'raw', type: 'ANY' }] },
+          'src/big.sql#writeExec': { hash: sqlHash(HASH_HOST, stmts[3]?.tokens ?? []), columns: [] },
+          'src/big.sql#writeReturning': { hash: sqlHash(HASH_HOST, stmts[4]?.tokens ?? []), columns: [{ name: 'id', table: 'items', column: 'id', type: 'INTEGER' }, { name: 'n', table: 'items', column: 'n', type: 'INTEGER' }] },
         })
         return { ...base, files: { '/p/db/schema.sql': schema, '/p/sql.lock': lock }, transform: { fileName: '/p/src/big.sql', content: sql } }
       })(),
@@ -2162,6 +2168,8 @@ export const rows: readonly Row[] = [
       "const sql_fastRead = defineQuery('src/big.sql#fastRead', 'SELECT id, n FROM items WHERE id = ?1', false, false)",
       "const sql_bigRead = defineQuery('src/big.sql#bigRead', 'SELECT id, n FROM items WHERE id = ?1')",
       "const sql_anyRead = defineQuery('src/big.sql#anyRead', 'SELECT id, raw FROM items WHERE id = ?1')",
+      "const sql_writeExec = defineQuery('src/big.sql#writeExec', 'INSERT INTO items (n, raw) VALUES (?1, ?2)', true)",
+      "const sql_writeReturning = defineQuery('src/big.sql#writeReturning', 'INSERT INTO items (n, raw) VALUES (?1, ?2) RETURNING id, n', true)",
     ]),
   },
 ]

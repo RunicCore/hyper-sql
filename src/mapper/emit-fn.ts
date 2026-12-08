@@ -397,10 +397,10 @@ function paramNames(pieces: readonly Piece[], into: string[]): readonly string[]
   return into
 }
 
-// Does a SQLite statement have any output column that requires 64-bit bigint reads (bigint/int64, untyped ANY/scalar, or unreadable)?
-// When false, SQLite can disable setReadBigInts so INTEGER columns return unboxed IEEE-754 numbers on the fast path.
+// Does a SQLite statement require 64-bit bigint reads (any write / @exec statement, or any output column that is bigint/int64, untyped ANY/scalar, or unreadable)?
+// When false (read-only queries with safe output columns), SQLite can disable setReadBigInts so INTEGER columns return unboxed IEEE-754 numbers on the fast path.
 function needsReadBigInts(env: QueryEnv, st: Statement, content: string, b: BodyOf): boolean {
-  if (b.result === 'exec') return false
+  if (b.writes || b.result === 'exec') return true
   for (const form of b.forms) {
     for (const { col } of rowMembers(env.emit.columnCase, form.cols).members) {
       const spec = readOf(env.emit, col, textOfAnnotation(content, annotationOf(st.cols, col.name)))

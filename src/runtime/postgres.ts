@@ -1,12 +1,11 @@
 // The Postgres adapter (spec #runtime, #portable): `postgres(client)` takes any object with the pg-style call
 // `query({ text, values, rowMode: 'array', types })` (pg's Client has it; no driver is imported) and gives the asynchronous
-// handle that generated query functions take. In text mode, the type parser returns each value as the cell that src/pg-types.ts
-// gives its type: a number, 0 or 1, or the server's text. In binary mode (`options.binary` or `client.binaryMode === true`, e.g.
-// hyper-pg), queries are sent with `binary: true` and no text `types` override so native cells flow straight into decode.ts / convert.ts.
+// handle that generated query functions take. The type parser returns each value as the cell that src/pg-types.ts
+// gives its type: a number, 0 or 1, or the server's text.
 // `transaction` and `beginTransaction` manage BEGIN / COMMIT / ROLLBACK on the one client.
 import { cellOfOid, cellParser } from '../pg-types.ts'
 import { rowsError } from './decode.ts'
-import type { PgClient, PgDb, PgResult, PgTx, PgTypeParsers, PostgresOptions, Query, QueryOptions, SqlOutput, SqlValue } from './types.ts'
+import type { PgClient, PgDb, PgResult, PgTx, PgTypeParsers, Query, QueryOptions, SqlOutput, SqlValue } from './types.ts'
 
 class Parsers implements PgTypeParsers {
   getTypeParser(oid: number, _format: string): (text: string) => number | string {
@@ -26,11 +25,6 @@ function transactionError(message: string): SqlTransactionError {
   return new SqlTransactionError(message)
 }
 
-function signalOf(options?: QueryOptions | AbortSignal): AbortSignal | undefined {
-  if (options === undefined) return undefined
-  return 'aborted' in options ? options : options.signal
-}
-
 const OPEN = 'transaction: a transaction is open on this client; run the work on the tx that it gave you (pass tx to the function), and do not start another'
 const ENDED = 'transaction: this tx belongs to a transaction that has ended; run the work inside the callback, or on the handle that postgres(client) gave'
 const ABORTED = 'transaction: the server rolled the transaction back at COMMIT because a statement in it failed and the callback caught the error; let that error leave the callback'
@@ -46,13 +40,11 @@ class PgHandle implements PgDb, PgTx {
   private readonly client: PgClient
   private readonly connection: Connection
   private readonly inTx: boolean // the handle that `transaction` / `beginTransaction` gave
-  private readonly binary: boolean
 
-  constructor(client: PgClient, connection: Connection, inTx: boolean, binary: boolean) {
+  constructor(client: PgClient, connection: Connection, inTx: boolean) {
     this.client = client
     this.connection = connection
     this.inTx = inTx
-    this.binary = binary
   }
 
   // The root handle may run statements while no transaction is open, a tx only while its own transaction is.
@@ -62,13 +54,6 @@ class PgHandle implements PgDb, PgTx {
   }
 
   private send(text: string, params: readonly SqlValue[], signal?: AbortSignal): Promise<PgResult> {
-    if (this.binary) {
-      return this.client.query(
-        signal === undefined
-          ? { text, values: params, rowMode: 'array', binary: true }
-          : { text, values: params, rowMode: 'array', binary: true, signal },
-      )
-    }
     return this.client.query(
       signal === undefined
         ? { text, values: params, rowMode: 'array', types: pgTypes }
@@ -106,18 +91,20 @@ class PgHandle implements PgDb, PgTx {
     options?.signal?.throwIfAborted()
     this.check()
     if (this.inTx) throw transactionError(OPEN)
-    const tx = new PgHandle(this.client, this.connection, true, this.binary)
+    const tx = new PgHandle(this.client, this.connection, true)
     this.connection.tx = tx
     try {
       await this.send('BEGIN', [], options?.signal)
       let result: T
+      let done: PgResult
       try {
         result = await body(tx)
+        options?.signal?.throwIfAborted()
+        done = await this.send('COMMIT', [], options?.signal)
       } catch (e) {
-        await this.send('ROLLBACK', []).catch(() => undefined) // the error of the body is the one to report, also when the connection is gone
+        await this.send('ROLLBACK', []).catch(() => undefined) // the error of the body or commit is the one to report, also when the connection is gone
         throw e
       }
-      const done = await this.send('COMMIT', [], options?.signal)
       if (done.command !== 'COMMIT') throw transactionError(ABORTED)
       return result
     } finally {
@@ -125,15 +112,14 @@ class PgHandle implements PgDb, PgTx {
     }
   }
 
-  async beginTransaction(options?: QueryOptions | AbortSignal): Promise<PgTx> {
-    const signal = signalOf(options)
-    signal?.throwIfAborted()
+  async beginTransaction(options?: QueryOptions): Promise<PgTx> {
+    options?.signal?.throwIfAborted()
     this.check()
     if (this.inTx) throw transactionError(OPEN)
-    const tx = new PgHandle(this.client, this.connection, true, this.binary)
+    const tx = new PgHandle(this.client, this.connection, true)
     this.connection.tx = tx
     try {
-      await this.send('BEGIN', [], signal)
+      await this.send('BEGIN', [], options?.signal)
     } catch (e) {
       this.connection.tx = undefined
       throw e
@@ -142,23 +128,28 @@ class PgHandle implements PgDb, PgTx {
   }
 
   async commit(options?: QueryOptions): Promise<void> {
-    options?.signal?.throwIfAborted()
     if (!this.inTx) throw transactionError(ENDED)
     this.check()
     try {
-      const done = await this.send('COMMIT', [], options?.signal)
+      let done: PgResult
+      try {
+        options?.signal?.throwIfAborted()
+        done = await this.send('COMMIT', [], options?.signal)
+      } catch (e) {
+        await this.send('ROLLBACK', []).catch(() => undefined)
+        throw e
+      }
       if (done.command !== 'COMMIT') throw transactionError(ABORTED)
     } finally {
       if (this.connection.tx === this) this.connection.tx = undefined
     }
   }
 
-  async rollback(options?: QueryOptions): Promise<void> {
-    options?.signal?.throwIfAborted()
+  async rollback(_options?: QueryOptions): Promise<void> {
     if (!this.inTx) throw transactionError(ENDED)
     this.check()
     try {
-      await this.send('ROLLBACK', [], options?.signal)
+      await this.send('ROLLBACK', [])
     } finally {
       if (this.connection.tx === this) this.connection.tx = undefined
     }
@@ -175,6 +166,6 @@ class PgHandle implements PgDb, PgTx {
 }
 
 // One handle for each client: the guard of `transaction` is the state that a handle and its tx share, so two handles on one client do not share it.
-export function postgres(client: PgClient, options?: PostgresOptions): PgDb {
-  return new PgHandle(client, { tx: undefined }, false, options?.binary ?? client.binaryMode === true)
+export function postgres(client: PgClient): PgDb {
+  return new PgHandle(client, { tx: undefined }, false)
 }
